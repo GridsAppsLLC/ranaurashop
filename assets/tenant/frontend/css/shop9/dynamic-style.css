@@ -1,0 +1,666 @@
+/* Hero slides: separate backgrounds + identical model placement*/
+/* TRUE MODEL SIZE - LANDSCAPE TRANSPARENT CANVAS */
+@media(min-width:1400px){
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:600px!important;max-width:600px!important;height:700px!important;
+right:35px!important;top:auto!important;bottom:0!important;
+transform:none!important;overflow:visible!important
+}
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:auto!important;height:100%!important;max-width:none!important;
+object-fit:initial!important;object-position:initial!important;
+position:relative!important;left:50%!important;transform:translateX(-50%)!important;float:none!important
+}
+}
+@media(min-width:992px) and (max-width:1399px){
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:480px!important;max-width:480px!important;height:560px!important;
+right:25px!important;top:auto!important;bottom:0!important;transform:none!important;overflow:visible!important
+}
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:auto!important;height:100%!important;max-width:none!important;position:relative!important;
+left:50%!important;transform:translateX(-50%)!important;float:none!important
+}
+}
+*/
+/* LARGE CLEAR MODEL */
+@media(min-width:992px){
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:520px!important;max-width:520px!important;height:680px!important;
+right:55px!important;top:auto!important;bottom:0!important;
+transform:none!important;overflow:visible!important
+}
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+*/
+/* MODEL BIGGER FINAL */
+@media(min-width:992px){
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:415px!important;max-width:415px!important;height:545px!important;
+right:100px!important;top:auto!important;bottom:5px!important;
+transform:none!important;overflow:visible!important
+}
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+html body.hexfashion.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+*/
+/* MODEL SIZE FINAL */
+@media(min-width:992px){
+html body.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+html body.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:385px!important;max-width:385px!important;height:520px!important;
+right:115px!important;top:auto!important;bottom:6px!important;
+transform:none!important;overflow:visible!important
+}
+html body.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+html body.hexfashion.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+
+/* FULL HEAD FIX */
+@media(min-width:992px){
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:350px!important;max-width:350px!important;height:480px!important;
+right:130px!important;top:auto!important;bottom:8px!important;
+transform:none!important;overflow:visible!important
+}
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+*/
+
+/* FULL HEAD FIX */
+@media(min-width:992px){
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:350px!important;max-width:350px!important;height:480px!important;
+right:130px!important;top:auto!important;bottom:8px!important;
+transform:none!important;overflow:visible!important
+}
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+html body.hexfashion.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+ */
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.82)!important}
+/* Hero slides: separate backgr/* Final seasonal hero */
+.hexfashion .banner-image-content-title,.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.84)!important}
+.hexfashion .banner-image-content .cmn-btn{background:#ed1124!important;color:#fff!important}
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-0),
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){
+background:#080205 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") center/cover no-repeat!important
+}
+.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-1),
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){
+background:#071519 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png") center/cover no-repeat!important
+}
+@media(min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:430px!important;max-width:430px!important;height:600px!important;
+right:90px!important;top:auto!important;bottom:0!important;transform:none!important;overflow:visible!important
+}
+/* Final seasonal hero */
+.hexfashion .banner-image-content-title,.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.84)!important}
+.hexfashion .banner-image-content .cmn-btn{background:#ed1124!important;color:#fff!important}
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-0),
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){
+background:#080205 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") center/cover no-repeat!important
+}
+.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-1),
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){
+background:#071519 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png") center/cover no-repeat!important
+}
+@media(min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:430px!important;max-width:430px!important;height:600px!important;
+right:90px!important;top:auto!important;bottom:0!important;transform:none!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+/* Final seasonal hero */
+.hexfashion .banner-image-content-title,.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.84)!important}
+.hexfashion .banner-image-content .cmn-btn{background:#ed1124!important;color:#fff!important}
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-0),
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){
+background:#080205 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") center/cover no-repeat!important
+}
+.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-1),
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){
+background:#071519 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png") center/cover no-repeat!important
+}
+@media(min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:430px!important;max-width:430px!important;height:600px!important;
+right:90px!important;top:auto!important;bottom:0!important;transform:none!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+/* Write Custom Css Here *//* Write Custom Css Here/* FINAL OVERRIDE */
+body.hexfashion.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-0),
+body.hexfashion.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){background:#080205 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") center/cover no-repeat!important}
+body.hexfashion.hexfashion .banner-content-wrapper:has(.slick-current .after-shape-1),
+body.hexfashion.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){background:#071519 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png") center/cover no-repeat!important}
+@media(min-width:992px){
+body.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+body.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{width:410px!important;max-width:410px!important;height:560px!important;right:110px!important;top:auto!important;bottom:10px!important;transform:none!important;overflow:visible!important}
+body.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+body.hexfashion.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center bottom!important;float:none!important}
+}
+ */
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center bottom!important;float:none!important
+}
+}
+/* Write Custom Css Here */ounds + identical model placement */
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.82)!important}
+.hexfashion .banner-image-content .cmn-btn{background:linear-gradient(135deg,#bd0714,#f2192b)!important;color:#fff!important;border-color:#f2192b!important}
+.hexfashion .banner-socials li a{color:rgba(255,255,255,.82)!important}
+@media (min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:500px!important;max-width:500px!important;height:650px!important;
+right:55px!important;top:50%!important;bottom:auto!important;
+transform:translateY(-50%)!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center!important;float:none!important
+}
+}
+@media (max-width:991px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:min(72vw,360px)!important;height:55vh!important;right:2%!important;
+bottom:0!important;top:auto!important;transform:none!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb img{
+width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important
+}
+}
+
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){
+background-image:url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){
+background-image:url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+
+/* Write Custom Css Here .hexfashion .banner-image-conte
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){
+background-image:url("https://s/* Hero slides: separate backgrounds + identical model placement */
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.82)!important}
+.hexfashion .banner-image-content .cmn-btn{background:linear-gradient(135deg,#bd0714,#f2192b)!important;color:#fff!important;border-color:#f2192b!important}
+.hexfashion .banner-socials li a{color:rgba(255,255,255,.82)!important}
+@media (min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:500px!important;max-width:500px!important;height:650px!important;
+right:55px!important;top:50%!important;bottom:auto!important;
+transform:translateY(-50%)!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center!important;float:none!important
+}
+}
+@media (max-width:991px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:min(72vw,360px)!important;height:55vh!important;right:2%!important;
+bottom:0!important;top:auto!important;transform:none!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb img{
+width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important
+}
+}
+
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){
+background-image:url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){
+background-image:url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+
+/* Write Custom Css Here */hop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){
+background-image:url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-0){
+background-image:url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+.hexfashion .banner-area .row.section-bg-2:has(.slick-current .after-shape-1){
+background-image:url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/exec-63ebea91-188e-432a-bfa6-504be7b5b4621785796503.png")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+/* Hero slides: separate backgrounds + identical model placement */
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.82)!important}
+.hexfashion .banner-image-content .cmn-btn{background:linear-gradient(135deg,#bd0714,#f2192b)!important;color:#fff!important;border-color:#f2192b!important}
+.hexfashion .banner-socials li a{color:rgba(255,255,255,.82)!important}
+@media (min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:500px!important;max-width:500px!important;height:650px!important;
+right:55px!important;top:50%!important;bottom:auto!important;
+transform:translateY(-50%)!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center!important;float:none!important
+}
+}
+@media (max-width:991px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:min(72vw,360px)!important;height:55vh!important;right:2%!important;
+bottom:0!important;top:auto!important;transform:none!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb img{
+width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important
+}
+}
+/* Write Custom Css Here */nt .cmn-btn{background:linear-gradient(135deg,#bd0714,#f2192b)!important;color:#fff!important;border-color:#f2192b!important}
+.hexfashion .banner-socials li a{color:rgba(255,255,255,.82)!important}
+@media (min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:500px!important;max-width:500px!important;height:650px!important;
+right:55px!important;top:50%!important;bottom:auto!important;
+transform:translateY(-50%)!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center!important;float:none!important
+}
+}
+@media (max-width:991px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+/* Hero slides: separate backgrounds + identical model placement */
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.82)!important}
+.hexfashion .banner-image-content .cmn-btn{background:linear-gradient(135deg,#bd0714,#f2192b)!important;color:#fff!important;border-color:#f2192b!important}
+.hexfashion .banner-socials li a{color:rgba(255,255,255,.82)!important}
+@media (min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:500px!important;max-width:500px!important;height:650px!important;
+right:55px!important;top:50%!important;bottom:auto!important;
+transform:translateY(-50%)!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center!important;float:none!important
+}
+}
+@media (max-width:991px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+/* Hero slides: separate backgrounds + identical model placement */
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.82)!important}
+.hexfashion .banner-image-content .cmn-btn{background:linear-gradient(135deg,#bd0714,#f2192b)!important;color:#fff!important;border-color:#f2192b!important}
+.hexfashion .banner-socials li a{color:rgba(255,255,255,.82)!important}
+@media (min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:500px!important;max-width:500px!important;height:650px!important;
+right:55px!important;top:50%!important;bottom:auto!important;
+transform:translateY(-50%)!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center!important;float:none!important
+}
+}
+@media (max-width:991px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:min(72vw,360px)!important;height:55vh!important;right:2%!important;
+bottom:0!important;top:auto!important;transform:none!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb img{
+width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important
+}
+}
+/* Hero slides: separate backgrounds + identical model placement */
+.hexfashion .banner-content-wrapper .banner-image-thumb::after,
+.hexfashion .banner-content-wrapper .banner-image-thumb::before{display:none!important}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a{color:#fff!important}
+.hexfashion .banner-image-content-title .color-two{color:#ef1827!important}
+.hexfashion .banner-image-content-para{color:rgba(255,255,255,.82)!important}
+.hexfashion .banner-image-content .cmn-btn{background:linear-gradient(135deg,#bd0714,#f2192b)!important;color:#fff!important;border-color:#f2192b!important}
+.hexfashion .banner-socials li a{color:rgba(255,255,255,.82)!important}
+@media (min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:500px!important;max-width:500px!important;height:650px!important;
+right:55px!important;top:50%!important;bottom:auto!important;
+transform:translateY(-50%)!important;overflow:visible!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{
+width:100%!important;height:100%!important;max-width:none!important;
+object-fit:contain!important;object-position:center!important;float:none!important
+}
+}
+@media (max-width:991px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0,
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{
+width:min(72vw,360px)!important;height:55vh!important;right:2%!important;
+bottom:0!important;top:auto!important;transform:none!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb img{
+width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important
+}
+}
+/* Write Custom Css Here *//* Write Custom Css Here */width:min(72vw,360px)!important;height:55vh!important;right:2%!important;
+bottom:0!important;top:auto!important;transform:none!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb img{
+width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important
+}
+}
+/* Write Custom Css Here */width:min(72vw,360px)!important;height:55vh!important;right:2%!important;
+bottom:0!important;top:auto!important;transform:none!important
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb img{
+width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important
+}
+}
+/* Write Custom Css Here */@media(min-width:992px){
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0{width:450px!important;max-width:450px!important;right:85px!important;bottom:25px!important}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img{width:450px!important;height:auto!important;max-width:none!important}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1{width:1050px!important;max-width:none!important;right:5px!important;bottom:0!important}
+.hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img{width:auto!important;height:720px!important;max-width:none!important;float:right!important}
+}.banner-area .section-bg-2{background:#080205 url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") center/cover no-repeat!important}
+.banner-image-thumb:after{display:none!important}
+.banner-image-content-title,.banner-image-content-title a{color:#fff!important}
+.banner-image-content-title .color-two{color:#ef1827!important}
+.banner-image-content-para{color:#ddd!important}
+.banner-image-content .cmn-btn{background:#ed1124!important;color:#fff!important}
+@media(min-width:992px){
+.after-shape-0{width:450px!important;max-width:450px!important;right:85px!important;bottom:25px!important}
+.after-shape-0 img{width:450px!important;height:auto!important;max-width:none!important}
+.after-shape-1{width:1050px!important;max-width:none!important;right:5px!important;bottom:0!important}
+.after-shape-1 img{width:auto!important;height:720px!important;max-width:none!important;float:right!important}
+}/* Full-width luxury winter hero */
+.hexfashion .banner-area .section-bg-2 {
+  background-color: #080205 !important;
+  background-image: url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") !important;
+
+/* Full-width luxury winter hero */
+.hexfashion .banner-area .section-bg-2 {
+  background-color: #080205 !important;
+  background-image: url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb::after {
+  display: none !important;
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb::before {
+  background: radial-gradient(circle, rgba(232,18,35,.78) 0%, rgba(116,0,13,.35) 55%, transparent 72%) !important;
+}
+@media (min-width: 992px) {
+  .hexfashion .banner-content-wrapper .banner-image-thumb {
+    max-width: 520px !important;
+    width: 520px !important;
+    right: 110px !important;
+    bottom: 0 !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb img {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a {
+  color: #ffffff !important;
+}
+.hexfashion .banner-image-content-title .color-two {
+  color: #ef1827 !important;
+}
+.hexfashion .banner-image-content-para {
+  color: rgba(255,255,255,.82) !important;
+}
+.hexfashion .banner-image-content .cmn-btn {
+  background: linear-gradient(135deg,#bd0714,#f2192b) !important;
+  color: #fff !important;
+  border-color: #f2192b !important;
+}
+.hexfashion .banner-socials li a {
+  color: rgba(255,255,255,.82) !important;
+}
+
+/* Per-slide model sizing */
+@media (min-width: 992px) {
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 {
+    width: 450px !important;
+    max-width: 450px !important;
+    right: 85px !important;
+    bottom: 25px !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img {
+    width: 450px !important;
+    height: auto !important;
+    max-width: none !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 {
+    width: 1050px !important;
+    max-width: none !important;
+    right: 5px !important;
+    bottom: 0 !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img {
+    width: auto !important;
+    height: 720px !important;
+    max-width: none !important;
+    float: right !important;
+  }
+}
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb::after {
+  display: none !important;
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb::before {
+  background: radial-gradient(circle, rgba(232,18,35,.78) 0%, rgba(116,0,13,.35) 55%, transparent 72%) !important;
+}
+@media (min-width: 992px) {
+  .hexfashion .banner-content-wrapper .banner-image-thumb {
+    max-width: 520px !important;
+    width: 520px !important;
+    right: 110px !important;
+    bottom: 0 !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb img {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a {
+  color: #ffffff !important;
+}
+.hexfashion .banner-image-content-title .color-two {
+  color: #ef1827 !important;
+}
+.hexfashion .banner-image-content-para {
+  color: rgba(255,255,255,.82) !important;
+}
+.hexfashion .banner-image-content .cmn-btn {
+  background: linear-gradient(135deg,#bd0714,#f2192b) !important;
+  color: #fff !important;
+  border-color: #f2192b !important;
+}
+.hexfashion .banner-socials li a {
+  color: rgba(255,255,255,.82) !important;
+}
+
+/* Per-slide model sizing */
+@media (min-width: 992px) {
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 {
+    width: 450px !important;
+    max-width: 450px !important;
+    right: 85px !important;
+    bottom: 25px !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-0 img {
+    width: 450px !important;
+    height: auto !important;
+    max-width: none !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 {
+    width: 1050px !important;
+    max-width: none !important;
+    right: 5px !important;
+    bottom: 0 !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb.after-shape-1 img {
+    width: auto !important;
+    height: 720px !important;
+    max-width: none !important;
+    float: right !important;
+  }
+}
+/* Full-width luxury winter hero */
+.hexfashion .banner-area .section-bg-2 {
+  background-color: #080205 !important;
+  background-image: url("https://shop9.ranaurashop.com/assets/tenant/uploads/media-uploader/shop9/winter-background-2172x7241785794817.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb::after {
+  display: none !important;
+}
+.hexfashion .banner-content-wrapper .banner-image-thumb::before {
+  background: radial-gradient(circle, rgba(232,18,35,.78) 0%, rgba(116,0,13,.35) 55%, transparent 72%) !important;
+}
+@media (min-width: 992px) {
+  .hexfashion .banner-content-wrapper .banner-image-thumb {
+    max-width: 520px !important;
+    width: 520px !important;
+    right: 110px !important;
+    bottom: 0 !important;
+  }
+  .hexfashion .banner-content-wrapper .banner-image-thumb img {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+}
+.hexfashion .banner-image-content-title,
+.hexfashion .banner-image-content-title a {
+  color: #ffffff !important;
+}
+.hexfashion .banner-image-content-title .color-two {
+  color: #ef1827 !important;
+}
+.hexfashion .banner-image-content-para {
+  color: rgba(255,255,255,.82) !important;
+}
+.hexfashion .banner-image-content .cmn-btn {
+  background: linear-gradient(135deg,#bd0714,#f2192b) !important;
+  color: #fff !important;
+  border-color: #f2192b !important;
+}
+.hexfashion .banner-socials li a {
+  color: rgba(255,255,255,.82) !important;
+}
+/* Write Custom Css Here */

@@ -1,0 +1,12 @@
+/* Write Custom Css Here */
+.bg-item-four {
+    background: var(--section-bg-2);
+}
+
+/* background: linear-gradient(
+    90deg,
+    #FEE8EE 0%,
+    #FDECF0 50%,
+    #FBE1E9 100%
+);
+*/

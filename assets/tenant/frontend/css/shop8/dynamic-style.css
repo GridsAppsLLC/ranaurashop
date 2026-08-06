@@ -1,0 +1,54 @@
+/* Ranaura Medical Shop — reference-inspired layout */
+:root{--med:#4d8fd7;--med-dark:#173457;--med-soft:#edf6ff;--cream:#fbfaf8;--line:#dce9f5}
+html{scroll-behavior:smooth}
+body{background:#fff;color:var(--med-dark);overflow-x:hidden}
+.navbar-area{position:sticky;top:0;z-index:999;background:rgba(255,255,255,.97)!important;border-bottom:1px solid #e8eef5;box-shadow:0 4px 18px rgba(23,52,87,.05)}
+.navbar-area .logo-wrapper{min-width:250px}
+.navbar-area .logo{display:flex!important;align-items:center;text-decoration:none}
+.navbar-area .logo img{display:none!important}
+.navbar-area .logo:before{content:"✚";display:grid;place-items:center;width:38px;height:38px;margin-right:9px;border:2px solid var(--med);border-radius:11px;color:var(--med);font-size:24px;font-weight:800}
+.navbar-area .logo:after{content:"RanauraMedicalShop";color:var(--med-dark);font-family:Georgia,serif;font-size:21px;font-weight:700;white-space:nowrap}
+.navbar-area nav a{color:#263c56!important;font-weight:600}
+.navbar-area nav a:hover{color:var(--med)!important}
+.banner-image{background:radial-gradient(circle at 82% 42%,#dcedfb 0,#edf7ff 28%,#fff 70%)!important;border-radius:0!important;min-height:570px;overflow:hidden}
+.banner-image-content{padding-left:5%!important}
+.banner-image-content-title{font-family:Georgia,serif!important;font-size:64px!important;font-weight:500!important;line-height:1.06;color:var(--med-dark)!important;letter-spacing:-1px}
+.banner-image-content-title span,.banner-image-content-title strong{color:var(--med)!important}
+.banner-image-content-para{font-size:17px;line-height:1.7;max-width:520px;color:#597087}
+.banner-image-thumb{height:570px;display:flex;align-items:center;justify-content:center;padding:10px 1% 10px 0}
+.banner-image-thumb img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;filter:drop-shadow(0 22px 28px rgba(23,52,87,.14))}
+.btn-bg-1,.cmn-btn,.btn-wrapper a{background:linear-gradient(135deg,#4d8fd7,#327ac5)!important;border-color:#4d8fd7!important;border-radius:2px!important;box-shadow:0 8px 18px rgba(77,143,215,.22);padding:14px 28px!important}
+section{position:relative}
+.section-title,.section-title-two,.section-title-three{font-family:Georgia,serif!important;color:var(--med-dark)!important;font-weight:500!important;letter-spacing:.2px}
+.section-title:before,.section-title-two:before{content:"HEALTHCARE ESSENTIALS";display:block;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--med);margin-bottom:9px}
+.global-card{height:100%;background:#fff;border:1px solid #e3ebf3!important;border-radius:6px!important;overflow:hidden;box-shadow:0 5px 18px rgba(23,52,87,.045);transition:.28s ease}
+.global-card:hover{transform:translateY(-7px);box-shadow:0 17px 34px rgba(23,52,87,.12);border-color:#b9d6f0!important}
+.global-card-thumb.single-border{height:290px!important;padding:22px;background:linear-gradient(145deg,#f8fbfe,#edf6ff);display:flex;align-items:center;justify-content:center;border:0!important}
+.global-card-thumb img{width:100%!important;height:100%!important;object-fit:contain!important}
+.global-card-contents{padding:18px 18px 22px!important;text-align:center}
+.global-card-title{font-family:Georgia,serif!important;color:var(--med-dark)!important}
+.price-update-through,.product-price{color:var(--med)!important;font-weight:700}
+.single-category{height:100%;padding:22px 16px;background:#fff;border:1px solid #e0eaf3!important;border-radius:6px!important;box-shadow:0 4px 14px rgba(23,52,87,.035);transition:.25s ease}
+.single-category:hover{transform:translateY(-5px);border-color:var(--med)!important}
+.single-category-thumb{width:175px!important;height:175px!important;margin:auto;background:#eaf5ff!important;border-radius:50%!important;padding:18px;overflow:hidden}
+.single-category-thumb img{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:50%}
+.collection-card,.single-collection{border-radius:0!important;overflow:hidden;background:linear-gradient(110deg,#f5f9ff,#dfeefb)!important}
+.collection-card img,.single-collection img{object-fit:contain!important}
+.product-filter-list,.tabs{gap:22px!important}
+.product-filter-list li.active,.tabs li.active{color:var(--med)!important;border-color:var(--med)!important}
+.footer-medicom{background:linear-gradient(180deg,#f4f9ff,#e8f3fd)!important;border-top:1px solid #d5e5f4!important;color:#587087}
+.footer-medicom .footer-top{padding:55px 0 46px!important}
+.footer-medicom .widget-title,.footer-medicom .widget-titile{font-family:Georgia,serif;color:var(--med-dark)!important;font-weight:700!important}
+.footer-medicom .footer-logo img{width:245px!important;max-height:64px;object-fit:contain}
+.footer-medicom .about-us-para{color:#5d7389!important;line-height:1.7;max-width:310px;margin:auto}
+.footer-medicom a{color:#526a82!important}
+.footer-medicom a:hover{color:var(--med)!important}
+.footer-medicom .footer-social-list .lists a{display:grid!important;place-items:center;width:36px;height:36px;background:#fff!important;border:1px solid #d2e4f4;border-radius:50%;color:var(--med)!important}
+.footer-medicom .footer-contact{display:flex;flex-direction:column;gap:12px}
+.footer-medicom .copyright-area{background:var(--med-dark)!important;padding:22px 0!important}
+.footer-medicom .copyright-area,.footer-medicom .copyright-area a,.footer-medicom .copyright-contents{color:#eef6ff!important}
+.footer-medicom .footer-menu-list{display:flex;flex-wrap:wrap;gap:8px 18px}
+.footer-medicom .payment-list{display:none!important}
+@media(max-width:991px){.navbar-area .logo-wrapper{min-width:auto}.banner-image{min-height:auto}.banner-image-content-title{font-size:50px!important}.banner-image-thumb{height:410px}.global-card-thumb.single-border{height:245px!important}.footer-medicom .footer-widget{margin-bottom:28px}.footer-medicom .footer-menu-list{justify-content:center}}
+@media(max-width:575px){.navbar-area .logo:after{font-size:16px}.navbar-area .logo:before{width:31px;height:31px}.banner-image-content{padding:36px 22px!important}.banner-image-content-title{font-size:40px!important}.banner-image-thumb{height:310px}.global-card-thumb.single-border{height:215px!important}.single-category-thumb{width:135px!important;height:135px!important}.footer-medicom .footer-top{padding:40px 0 25px!important}}
+XSENTINEL

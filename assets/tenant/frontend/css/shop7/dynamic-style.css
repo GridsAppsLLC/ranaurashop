@@ -1,0 +1,51 @@
+/* Write Custom Css Here */
+.navbar-area .nav-container {
+
+    background: #c91221;
+    -webkit-box-shadow: none;
+    box-shadow: none;
+    padding: 0px 15px;
+}
+
+.search-suggestions-icon-wrapper .search-click-icon {
+    cursor: pointer;
+    font-size: 24px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    height: 50px;
+    width: 50px;
+    color: var(--heading-color);
+    background-color: rgb(255 255 255);
+    font-weight: 500;
+    -webkit-transition: 300ms;
+    transition: 300ms;
+    border-radius: 15px;
+}
+.search-suggestions-icon-wrapper .search-click-icon {
+  cursor: pointer;
+  font-size: 24px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  height: 50px;
+  width: 50px;
+  color: var(--heading-color);
+  background-color: rgb(255 255 255);
+  border-radius: 50px;
+  font-weight: 500;
+  -webkit-transition: 300ms;
+  transition: 300ms;
+}

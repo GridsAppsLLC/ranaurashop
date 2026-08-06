@@ -1,0 +1,192 @@
+[2026-07-13 13:19:55] production.INFO: admin created  
+[2026-07-13 13:19:55] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:19:55] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:19:55] production.INFO: Uploading home layout {"file":"bookpoint/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:19:55] production.INFO: Layout file loaded {"file":"bookpoint/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:19:55] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:19:55] production.INFO: Page builder content inserted {"page_id":1,"sections":7} 
+[2026-07-13 13:19:55] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:19:55] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:19:55] production.INFO: Uploading about layout {"file":"bookpoint/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:19:55] production.INFO: Layout file loaded {"file":"bookpoint/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:19:55] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:19:55] production.INFO: Page builder content inserted {"page_id":2,"sections":5} 
+[2026-07-13 13:19:55] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:19:55] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:19:55] production.INFO: Uploading contact layout {"file":"bookpoint/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:19:55] production.INFO: Layout file loaded {"file":"bookpoint/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:19:55] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:19:55] production.INFO: Page builder content inserted {"page_id":3,"sections":3} 
+[2026-07-13 13:19:55] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:19:55] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:19:55] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:19:55] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:19:55] production.INFO: PageSeed seeder completed successfully  
+[2026-07-13 13:21:15] production.INFO: admin created  
+[2026-07-13 13:21:15] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:21:15] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:21:15] production.INFO: Uploading home layout {"file":"casual/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:21:15] production.INFO: Layout file loaded {"file":"casual/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:21:15] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:21:15] production.INFO: Page builder content inserted {"page_id":1,"sections":8} 
+[2026-07-13 13:21:15] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:21:15] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:21:15] production.INFO: Uploading about layout {"file":"casual/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:21:15] production.INFO: Layout file loaded {"file":"casual/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:21:15] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:21:15] production.INFO: Page builder content inserted {"page_id":2,"sections":3} 
+[2026-07-13 13:21:15] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:21:15] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:21:15] production.INFO: Uploading contact layout {"file":"casual/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:21:15] production.INFO: Layout file loaded {"file":"casual/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:21:15] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:21:15] production.INFO: Page builder content inserted {"page_id":3,"sections":2} 
+[2026-07-13 13:21:15] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:21:15] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:21:15] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:21:15] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:21:15] production.INFO: PageSeed seeder completed successfully  
+[2026-07-13 13:22:00] production.INFO: admin created  
+[2026-07-13 13:22:00] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:22:00] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:22:00] production.INFO: Uploading home layout {"file":"electro/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:22:00] production.INFO: Layout file loaded {"file":"electro/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:22:00] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:22:00] production.INFO: Page builder content inserted {"page_id":1,"sections":11} 
+[2026-07-13 13:22:00] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:22:00] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:22:00] production.INFO: Uploading about layout {"file":"electro/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:22:00] production.INFO: Layout file loaded {"file":"electro/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:22:00] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:22:00] production.INFO: Page builder content inserted {"page_id":2,"sections":3} 
+[2026-07-13 13:22:00] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:22:00] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:22:00] production.INFO: Uploading contact layout {"file":"electro/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:22:00] production.INFO: Layout file loaded {"file":"electro/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:22:00] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:22:00] production.INFO: Page builder content inserted {"page_id":3,"sections":2} 
+[2026-07-13 13:22:00] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:22:00] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:22:00] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:22:00] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:22:00] production.INFO: PageSeed seeder completed successfully  
+[2026-07-13 13:22:46] production.INFO: admin created  
+[2026-07-13 13:22:46] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:22:46] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:22:46] production.INFO: Uploading home layout {"file":"furnito/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:22:46] production.INFO: Layout file loaded {"file":"furnito/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:22:46] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:22:46] production.INFO: Page builder content inserted {"page_id":1,"sections":9} 
+[2026-07-13 13:22:46] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:22:46] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:22:46] production.INFO: Uploading about layout {"file":"furnito/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:22:46] production.INFO: Layout file loaded {"file":"furnito/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:22:46] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:22:46] production.INFO: Page builder content inserted {"page_id":2,"sections":5} 
+[2026-07-13 13:22:46] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:22:46] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:22:46] production.INFO: Uploading contact layout {"file":"furnito/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:22:46] production.INFO: Layout file loaded {"file":"furnito/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:22:46] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:22:46] production.INFO: Page builder content inserted {"page_id":3,"sections":3} 
+[2026-07-13 13:22:46] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:22:46] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:22:46] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:22:46] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:22:46] production.INFO: PageSeed seeder completed successfully  
+[2026-07-13 13:23:16] production.INFO: admin created  
+[2026-07-13 13:23:16] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:23:16] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:23:16] production.INFO: Uploading home layout {"file":"hexfashion/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:23:16] production.INFO: Layout file loaded {"file":"hexfashion/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:23:16] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:23:16] production.INFO: Page builder content inserted {"page_id":1,"sections":10} 
+[2026-07-13 13:23:16] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:23:16] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:23:16] production.INFO: Uploading about layout {"file":"hexfashion/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:23:16] production.INFO: Layout file loaded {"file":"hexfashion/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:23:16] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:23:16] production.INFO: Page builder content inserted {"page_id":2,"sections":5} 
+[2026-07-13 13:23:16] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:23:16] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:23:16] production.INFO: Uploading contact layout {"file":"hexfashion/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:23:16] production.INFO: Layout file loaded {"file":"hexfashion/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:23:16] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:23:16] production.INFO: Page builder content inserted {"page_id":3,"sections":3} 
+[2026-07-13 13:23:16] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:23:16] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:23:16] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:23:16] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:23:16] production.INFO: PageSeed seeder completed successfully  
+[2026-07-13 13:23:45] production.INFO: admin created  
+[2026-07-13 13:23:45] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:23:45] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:23:45] production.INFO: Uploading home layout {"file":"medicom/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:23:45] production.INFO: Layout file loaded {"file":"medicom/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:23:45] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:23:45] production.INFO: Page builder content inserted {"page_id":1,"sections":7} 
+[2026-07-13 13:23:45] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:23:45] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:23:45] production.INFO: Uploading about layout {"file":"medicom/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:23:45] production.INFO: Layout file loaded {"file":"medicom/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:23:45] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:23:45] production.INFO: Page builder content inserted {"page_id":2,"sections":5} 
+[2026-07-13 13:23:45] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:23:45] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:23:45] production.INFO: Uploading contact layout {"file":"medicom/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:23:45] production.INFO: Layout file loaded {"file":"medicom/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:23:45] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:23:45] production.INFO: Page builder content inserted {"page_id":3,"sections":3} 
+[2026-07-13 13:23:45] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:23:45] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:23:45] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:23:45] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:23:45] production.INFO: PageSeed seeder completed successfully  
+[2026-07-13 13:24:24] production.INFO: admin created  
+[2026-07-13 13:24:24] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:24:24] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:24:24] production.INFO: Uploading home layout {"file":"hexfashion/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:24:24] production.INFO: Layout file loaded {"file":"hexfashion/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:24:24] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:24:24] production.INFO: Page builder content inserted {"page_id":1,"sections":10} 
+[2026-07-13 13:24:24] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:24:24] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:24:24] production.INFO: Uploading about layout {"file":"hexfashion/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:24:24] production.INFO: Layout file loaded {"file":"hexfashion/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:24:24] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:24:24] production.INFO: Page builder content inserted {"page_id":2,"sections":5} 
+[2026-07-13 13:24:24] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:24:24] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:24:24] production.INFO: Uploading contact layout {"file":"hexfashion/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:24:24] production.INFO: Layout file loaded {"file":"hexfashion/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:24:24] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:24:24] production.INFO: Page builder content inserted {"page_id":3,"sections":3} 
+[2026-07-13 13:24:24] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:24:24] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:24:24] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:24:24] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:24:24] production.INFO: PageSeed seeder completed successfully  
+[2026-07-13 13:24:56] production.INFO: admin created  
+[2026-07-13 13:24:56] production.INFO: Starting PageSeed seeder  
+[2026-07-13 13:24:56] production.INFO: Home page created {"page_id":1} 
+[2026-07-13 13:24:56] production.INFO: Uploading home layout {"file":"medicom/assets/page_layout/home-layout.json"} 
+[2026-07-13 13:24:56] production.INFO: Layout file loaded {"file":"medicom/assets/page_layout/home-layout.json","page_id":1} 
+[2026-07-13 13:24:56] production.INFO: Page builder enabled for dynamic page {"page_id":1} 
+[2026-07-13 13:24:56] production.INFO: Page builder content inserted {"page_id":1,"sections":7} 
+[2026-07-13 13:24:56] production.INFO: Layout upload committed {"page_id":1} 
+[2026-07-13 13:24:56] production.INFO: About Us page created {"page_id":2} 
+[2026-07-13 13:24:56] production.INFO: Uploading about layout {"file":"medicom/assets/page_layout/about-layout.json"} 
+[2026-07-13 13:24:56] production.INFO: Layout file loaded {"file":"medicom/assets/page_layout/about-layout.json","page_id":2} 
+[2026-07-13 13:24:56] production.INFO: Page builder enabled for dynamic page {"page_id":2} 
+[2026-07-13 13:24:56] production.INFO: Page builder content inserted {"page_id":2,"sections":5} 
+[2026-07-13 13:24:56] production.INFO: Layout upload committed {"page_id":2} 
+[2026-07-13 13:24:56] production.INFO: Contact page created {"page_id":3} 
+[2026-07-13 13:24:56] production.INFO: Uploading contact layout {"file":"medicom/assets/page_layout/contact-layout.json"} 
+[2026-07-13 13:24:56] production.INFO: Layout file loaded {"file":"medicom/assets/page_layout/contact-layout.json","page_id":3} 
+[2026-07-13 13:24:56] production.INFO: Page builder enabled for dynamic page {"page_id":3} 
+[2026-07-13 13:24:56] production.INFO: Page builder content inserted {"page_id":3,"sections":3} 
+[2026-07-13 13:24:56] production.INFO: Layout upload committed {"page_id":3} 
+[2026-07-13 13:24:56] production.INFO: Shop page created {"page_id":4} 
+[2026-07-13 13:24:56] production.INFO: Blog page created {"page_id":5} 
+[2026-07-13 13:24:56] production.INFO: Digital Product page created {"page_id":6} 
+[2026-07-13 13:24:56] production.INFO: PageSeed seeder completed successfully  
