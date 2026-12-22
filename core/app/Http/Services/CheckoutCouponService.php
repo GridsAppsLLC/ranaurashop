@@ -209,6 +209,7 @@ class CheckoutCouponService
             'success' => true,
             'message' => __('Coupon applied successfully!'),
             'discount' => round($discount_total, 2),
+            'applied_discount' => LocalCheckoutPricing::appliedDiscount((float) $subtotal, (float) $discount_total),
             'total' => round($final_total, 2),
             'coupon_code' => $coupon->code,
             'coupon_id' => $coupon->id,
