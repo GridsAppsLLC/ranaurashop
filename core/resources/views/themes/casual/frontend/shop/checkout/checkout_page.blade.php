@@ -615,6 +615,21 @@
                 $('.payment_gateway_passing_clicking_name').val('cash_on_delivery');
             }
 
+            function syncLocalEmail() {
+                let wrapper = $('[data-local-email-mode]');
+                if (!wrapper.length) return;
+                let mode = wrapper.attr('data-local-email-mode');
+                let gateway = $('.payment_gateway_passing_clicking_name').val();
+                let offline = gateway === 'cash_on_delivery' || gateway === 'manual_payment';
+                let creating = Boolean($('.create_accounts_input').val());
+                let required = mode === 'required' || !offline || creating;
+                let visible = mode !== 'hidden' || required;
+                wrapper.toggle(visible);
+                wrapper.find('input[name=email]').prop('disabled', !visible).prop('required', required);
+                wrapper.find('.local-email-required').toggle(required);
+            }
+            syncLocalEmail();
+
             let customFormParent = $('.payment_gateway_extra_field_information_wrap');
             customFormParent.children().hide();
 
@@ -652,6 +667,7 @@
 
                 // hidden input set
                 $('.payment_gateway_passing_clicking_name').val(gateway);
+                syncLocalEmail();
             });
 
             // manual transaction input
@@ -668,6 +684,7 @@
                 } else {
                     $('.payment_gateway_passing_clicking_name').val('');
                 }
+                syncLocalEmail();
             });
 
             // =======end new code for both gateway option show
@@ -681,7 +698,8 @@
                     need_account.val('');
                 }
 
-                $('.create-account-wrapper .checkout-form-open').toggleClass('active')
+                $('.create-account-wrapper .checkout-form-open').toggleClass('active');
+                syncLocalEmail();
             });
 
             $(document).on('click', '.proceed_checkout_btn', function (e) {
