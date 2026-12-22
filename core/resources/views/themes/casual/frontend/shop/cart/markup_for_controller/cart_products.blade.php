@@ -42,7 +42,16 @@
                 </div>
             </div>
         </td>
-        <td class="price-td" data-label="Price"> {{amount_with_currency_symbol(calculatePrice($data->price, $data->options))}} </td>
+        <td class="price-td" data-label="Price"> @php
+                                $unitPrice = calculatePrice($data->price, $data->options);
+                                $regular = $data->options->regular_price;
+                                $regularUnit = is_numeric($regular) && $regular > 0 ? calculatePrice($regular, $data->options) : $unitPrice;
+                            @endphp
+                            @if($regularUnit > $unitPrice)
+                                <del class="d-block text-muted">{{amount_with_currency_symbol($regularUnit)}}</del>
+                                <small class="d-block">{{__('You save')}} {{amount_with_currency_symbol(($regularUnit - $unitPrice) * $data->qty)}}</small>
+                            @endif
+                            {{amount_with_currency_symbol($unitPrice)}} </td>
         <td class="ff-jost" data-label="Quantity">
             <div class="product-quantity">
                                     <span class="substract">
