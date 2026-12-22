@@ -1,0 +1,31 @@
+name: PHP changed-files syntax check
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check PHP runtime
+        run: php -v
+      - name: Lint changed non-Blade PHP files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' path; do
+            if [[ "$path" == *.php && "$path" != *.blade.php && -f "$path" ]]; then
+              php -l "$path"
+              count=$((count + 1))
+            fi
+          done < <(git diff --name-only --diff-filter=ACMRT -z "$BASE...$HEAD")
+          echo "PHP files checked: $count"
+          echo "Blade and integration behavior require a separate application test."
