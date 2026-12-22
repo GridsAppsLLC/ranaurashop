@@ -1234,7 +1234,13 @@ class TenantFrontendController extends Controller
 
         $shipping_tax = $this->get_product_shipping_tax($request);
 
-        $shipping_zones = ZoneRegion::whereJsonContains('country', $request->country)->get();
+        $localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId();
+        $zonesQuery = ZoneRegion::whereJsonContains('country', (string) $request->country);
+        if ($localCountry) {
+            abort_unless((string) $localCountry === (string) $country && \Modules\CountryManage\Entities\State::whereKey($state)->where('country_id', $localCountry)->where('status', 'publish')->exists(), 422);
+            $zonesQuery->whereJsonContains('state', (string) $state);
+        }
+        $shipping_zones = $zonesQuery->get();
 //        if (!empty($request->state))
 //        {
 //            $shipping_zones = ZoneRegion::whereJsonContains('country', $request->country)->whereJsonContains('state', $request->state)->get();
@@ -1249,10 +1255,10 @@ class TenantFrontendController extends Controller
             $zone_ids[] = $zone->zone_id;
         }
 
-        $shipping_methods = ShippingMethod::whereIn('zone_id', $zone_ids)->get();
-        $default_shipping = ShippingMethod::where('is_default', 1)->get();
+        $shipping_methods = ShippingMethod::whereIn('zone_id', $zone_ids)->whereHas('availableOptions')->get();
+        $default_shipping = $localCountry ? collect() : ShippingMethod::where('is_default', 1)->whereHas('availableOptions')->get();
 
-        $shipping_tax_markup = themeView('shop.checkout.markup_for_controller.shipping_tax_ajax', compact('shipping_tax', 'shipping_methods', 'default_shipping', 'country', 'city'))->render();
+        $shipping_tax_markup = themeView('shop.checkout.markup_for_controller.shipping_tax_ajax', compact('shipping_tax', 'shipping_methods', 'default_shipping', 'country', 'state', 'city'))->render();
 
         return response()->json([
             'type' => 'success',
@@ -1267,10 +1273,22 @@ class TenantFrontendController extends Controller
             'state' => 'nullable',
             'city' => 'nullable',
             'shipping_method' => 'required',
-            'total' => 'required'
+            'total' => 'required|numeric|min:0'
         ]);
 
-        $selected_shipping_method = ShippingMethod::with('options')->find($request->shipping_method);
+        $selected_shipping_method = ShippingMethod::with('options')->whereHas('availableOptions')->find($request->shipping_method);
+        if (!$selected_shipping_method) {
+            return response()->json(['type' => 'error', 'msg' => __('Invalid shipping method')]);
+        }
+        if ($localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId()) {
+            $zoneMatches = ZoneRegion::where('zone_id', $selected_shipping_method->zone_id)
+                ->whereJsonContains('country', (string) $localCountry)
+                ->whereJsonContains('state', (string) $request->state)->exists();
+            if ((string) $request->country !== (string) $localCountry || !$zoneMatches ||
+                !\Modules\CountryManage\Entities\State::whereKey($request->state)->where('country_id', $localCountry)->where('status', 'publish')->exists()) {
+                return response()->json(['type' => 'error', 'msg' => __('Invalid delivery region')]);
+            }
+        }
         $shipping_charge = $selected_shipping_method?->options?->cost;
 
         if ($request->total < $selected_shipping_method?->options?->minimum_order_amount) {
@@ -1290,18 +1308,18 @@ class TenantFrontendController extends Controller
 
                 $tax = isset($state_tax) && $state_tax != null ? $state_tax : $country_tax;
 
-                $taxed_shipping_charge = $tax != null ? (($tax->tax_percentage / 100) * $shipping_charge) : $shipping_charge;
+                $taxed_shipping_charge = $tax != null ? ($shipping_charge + ($tax->tax_percentage / 100) * $shipping_charge) : $shipping_charge;
             }
             else
             {
                 $shippingTaxClass = \Modules\TaxModule\Entities\TaxClassOption::where("class_id", get_static_option("shipping_tax_class"));
-                if(!empty($country_id)){
+                if(!empty($data["country"])){
                     $shippingTaxClass->where("country_id", $data["country"]);
                 }
-                if(!empty($state_id)){
+                if(!empty($data["state"])){
                     $shippingTaxClass->where("state_id", $data["state"]);
                 }
-                if(!empty($city_id)){
+                if(!empty($data["city"])){
                     $shippingTaxClass->where("city_id", $data["city"]);
                 }
 
