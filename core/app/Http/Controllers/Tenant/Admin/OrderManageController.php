@@ -87,9 +87,9 @@ class OrderManageController extends Controller
             'order_id' => 'required|string|max:191'
         ]);
 
-        $order_details = ProductOrder::find($request->order_id);
+        $order_details = ProductOrder::findOrFail($request->order_id);
         $order_id = $request->order_id;
-        $existingCommission = CommissionHistory::where('order_id', $order_id)->first();
+        $existingCommission = CommissionHistory::where('tenant_id', tenant()->id)->where('order_id', $order_id)->first();
 
         if ($order_details->payment_status === 'success' && isset($request->payment_status)) {
             return redirect()->back()->withErrors(['msg' => __('You can not change this payment status')]);
