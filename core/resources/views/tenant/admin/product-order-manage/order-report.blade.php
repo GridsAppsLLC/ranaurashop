@@ -113,8 +113,8 @@
                 <thead>
                     <tr class="border-b border-main">
                         <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Order ID')}}</th>
-                        <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Package Name')}}</th>
-                        <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Package Price')}}</th>
+                        <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Customer')}}</th>
+                        <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Amount')}}</th>
                         <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Payment Status')}}</th>
                         <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Order Status')}}</th>
                         <th class="px-4 py-3 text-[10px] font-bold text-muted uppercase tracking-widest">{{__('Date')}}</th>
@@ -127,10 +127,10 @@
                             <span class="text-[11px] font-bold text-primary">{{__('#')}} {{$data->id}}</span>
                         </td>
                         <td class="px-4 py-3.5">
-                            <span class="text-sm font-semibold text-dark">{{$data->package_name}}</span>
+                            <span class="text-sm font-semibold text-dark">{{$data->name}}</span>
                         </td>
                         <td class="px-4 py-3.5">
-                            <span class="text-sm font-semibold text-dark">{{amount_with_currency_symbol($data->package_price)}}</span>
+                            <span class="text-sm font-semibold text-dark">{{amount_with_currency_symbol($data->total_amount)}}</span>
                         </td>
                         <td class="px-4 py-3.5">
                             @if($data->payment_status == 'pending')
@@ -146,7 +146,7 @@
                         <td class="px-4 py-3.5">
                             @if($data->status == 'pending')
                                 <span class="inline-flex items-center px-2 py-0.5 rounded bg-warning-soft text-warning text-[10px] font-bold uppercase">{{__($data->status)}}</span>
-                            @elseif($data->status == 'canceled')
+                            @elseif($data->status == 'cancel')
                                 <span class="inline-flex items-center px-2 py-0.5 rounded bg-danger-soft text-danger text-[10px] font-bold uppercase">{{__($data->status)}}</span>
                             @elseif($data->status == 'in_progress')
                                 <span class="inline-flex items-center px-2 py-0.5 rounded bg-info-soft text-info text-[10px] font-bold uppercase">{{__(str_replace('_',' ',$data->status))}}</span>
