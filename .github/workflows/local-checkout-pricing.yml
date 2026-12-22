@@ -11,3 +11,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run pricing regression cases
         run: php core/tests/Regression/local-checkout-pricing.php
+      - name: Verify isolated Laravel checkout services
+        run: php core/tests/Regression/local-checkout-runtime.php
