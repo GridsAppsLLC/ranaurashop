@@ -1,0 +1,165 @@
+<?php
+
+// Isolated regression harness: real Eloquent queries against in-memory SQLite.
+// Never load .env, boot the production application or connect to a live database.
+
+namespace App\Http\Requests {
+    function tenant() { return (object) ['theme_slug' => $GLOBALS['fixtureTheme']]; }
+    function moduleExists($name) { return false; }
+    function get_static_option($key) { return $GLOBALS['fixtureSettings'][$key] ?? null; }
+}
+namespace App\Http\Services {
+    function get_static_option($key) { return $GLOBALS['fixtureSettings'][$key] ?? null; }
+}
+
+namespace {
+    require __DIR__ . '/../../vendor/autoload.php';
+
+    use App\Http\Requests\CheckoutFormRequest;
+    use App\Http\Services\ProductCheckoutService;
+    use Illuminate\Container\Container;
+    use Illuminate\Database\Capsule\Manager;
+    use Illuminate\Support\Facades\Facade;
+    use Illuminate\Translation\ArrayLoader;
+    use Illuminate\Translation\Translator;
+    use Illuminate\Validation\DatabasePresenceVerifier;
+    use Illuminate\Validation\Factory;
+    use Illuminate\Validation\ValidationException;
+
+    $GLOBALS['fixtureTheme'] = 'casual';
+    $GLOBALS['fixtureSettings'] = ['local_checkout_country_id' => 8, 'tax_system' => 'basic'];
+    $container = new Container();
+    Container::setInstance($container);
+    Facade::setFacadeApplication($container);
+    $capsule = new Manager($container);
+    $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
+    $capsule->setAsGlobal();
+    $capsule->bootEloquent();
+    $db = $capsule->getConnection();
+    $translator = new Translator(new ArrayLoader(), 'en');
+    $factory = new Factory($translator, $container);
+    $factory->setPresenceVerifier(new DatabasePresenceVerifier($capsule->getDatabaseManager()));
+    $container->instance('translator', $translator);
+    $container->instance('validator', $factory);
+    $container->instance('auth', new class {
+        public function guard($name = null) { return $this; }
+        public function user() { return null; }
+        public function check() { return false; }
+    });
+    if (!class_exists('Auth')) {
+        class_alias(\Illuminate\Support\Facades\Auth::class, 'Auth');
+    }
+
+    // No filesystem, real user credentials, or production data are involved.
+    foreach ([
+        'CREATE TABLE countries (id INTEGER PRIMARY KEY, name TEXT, status TEXT)',
+        'CREATE TABLE states (id INTEGER PRIMARY KEY, name TEXT, country_id INTEGER, status TEXT)',
+        'CREATE TABLE zone_regions (id INTEGER PRIMARY KEY, zone_id INTEGER, country TEXT, state TEXT)',
+        'CREATE TABLE shipping_methods (id INTEGER PRIMARY KEY, name TEXT, zone_id INTEGER, is_default INTEGER DEFAULT 0)',
+        'CREATE TABLE shipping_method_options (id INTEGER PRIMARY KEY, shipping_method_id INTEGER, status INTEGER, cost REAL, minimum_order_amount REAL DEFAULT 0, tax_status INTEGER DEFAULT 0)',
+        'CREATE TABLE products (id INTEGER PRIMARY KEY, deleted_at TEXT NULL)',
+        'CREATE TABLE product_inventory_details (id INTEGER PRIMARY KEY, product_id INTEGER)',
+        'CREATE TABLE country_taxes (id INTEGER PRIMARY KEY, country_id INTEGER, tax_percentage REAL)',
+        'CREATE TABLE state_taxes (id INTEGER PRIMARY KEY, country_id INTEGER, state_id INTEGER, tax_percentage REAL)',
+        'CREATE TABLE product_coupons (id INTEGER PRIMARY KEY, code TEXT, status TEXT, expire_date TEXT, discount REAL, discount_type TEXT, discount_on TEXT, discount_on_details TEXT, minimum_quantity INTEGER, minimum_spend REAL, maximum_spend REAL, usage_limit_per_coupon INTEGER, usage_limit_per_user INTEGER)',
+    ] as $sql) {
+        $db->statement($sql);
+    }
+    $db->table('countries')->insert([
+        ['id' => 8, 'name' => 'Palestine', 'status' => 'publish'],
+        ['id' => 9, 'name' => 'Other', 'status' => 'draft'],
+    ]);
+    foreach ([30 => 'West Bank', 31 => 'Jerusalem', 32 => '48 Areas'] as $id => $name) {
+        $db->table('states')->insert(['id' => $id, 'name' => $name, 'country_id' => 8, 'status' => 'publish']);
+        $db->table('zone_regions')->insert(['zone_id' => $id - 29, 'country' => '["8"]', 'state' => json_encode([(string) $id])]);
+        $db->table('shipping_methods')->insert(['id' => $id - 29, 'name' => $name, 'zone_id' => $id - 29]);
+        $db->table('shipping_method_options')->insert([
+            'shipping_method_id' => $id - 29, 'status' => 1, 'cost' => [20, 30, 70][$id - 30],
+        ]);
+    }
+    $db->table('states')->insert([
+        ['id' => 33, 'name' => 'Draft', 'country_id' => 8, 'status' => 'draft'],
+        ['id' => 34, 'name' => 'Foreign', 'country_id' => 9, 'status' => 'publish'],
+    ]);
+    $db->table('products')->insert([['id' => 1], ['id' => 2]]);
+    $db->table('country_taxes')->insert(['country_id' => 8, 'tax_percentage' => 0]);
+    $db->table('product_coupons')->insert([
+        'id' => 1, 'code' => 'ITEM30', 'status' => 'publish', 'expire_date' => '2099-12-31',
+        'discount' => 30, 'discount_type' => 'amount', 'discount_on' => 'product', 'discount_on_details' => '[1]',
+    ]);
+    $db->table('product_coupons')->insert([
+        'id' => 2, 'code' => 'ITEM1000', 'status' => 'publish', 'expire_date' => '2099-12-31',
+        'discount' => 1000, 'discount_type' => 'amount', 'discount_on' => 'product', 'discount_on_details' => '[1]',
+    ]);
+    $cart = new class {
+        public function content() {
+            return collect([
+                (object) ['id' => 1, 'name' => 'Fixture A', 'price' => 40, 'qty' => 2, 'options' => (object) ['type' => 1, 'variant_id' => null], 'image' => null],
+                (object) ['id' => 2, 'name' => 'Fixture B', 'price' => 20, 'qty' => 1, 'options' => (object) ['type' => 1, 'variant_id' => null], 'image' => null],
+            ]);
+        }
+        public function instance($name) { return $this; }
+    };
+    $container->instance('cart', $cart);
+    $checks = 0;
+    function expect($condition, string $message): void {
+        if (!$condition) throw new \RuntimeException('FAILED: ' . $message);
+        $GLOBALS['checks']++;
+        echo "PASS: $message\n";
+    }
+    function validOrderInput($state): array {
+        global $factory;
+        $request = CheckoutFormRequest::create('/s/checkout', 'POST', [
+            'name' => 'Fixture Customer', 'email' => 'fixture@example.test', 'phone' => '123456789',
+            'country' => 9, 'state' => $state, 'city' => 'unexpected', 'postal_code' => 'not-a-zip',
+            'address' => 'Fixture detailed address', 'payment_gateway' => 'cash_on_delivery',
+            'shipping_method' => 1,
+        ]);
+        $prepare = new \ReflectionMethod(CheckoutFormRequest::class, 'prepareForValidation');
+        $prepare->invoke($request);
+        $validator = $factory->make($request->all(), $request->rules());
+        return [$request, $validator];
+    }
+    expect(CheckoutFormRequest::localCountryId() === 8, 'local mode resolves configured published country');
+    $GLOBALS['fixtureTheme'] = 'other';
+    expect(CheckoutFormRequest::localCountryId() === null, 'other theme stays international');
+    $GLOBALS['fixtureTheme'] = 'casual';
+    $GLOBALS['fixtureSettings']['local_checkout_country_id'] = 9;
+    expect(CheckoutFormRequest::localCountryId() === null, 'draft country cannot enable local mode');
+    $GLOBALS['fixtureSettings']['local_checkout_country_id'] = 8;
+    [$request, $validator] = validOrderInput(30);
+    expect($validator->passes(), 'local guest validation accepts detailed address and region without ZIP');
+    expect((int) $request->country === 8 && $request->postal_code === null && $request->city === null, 'server overwrites foreign country and removes unused fields');
+    foreach ([33, 34, 999] as $id) {
+        [, $v] = validOrderInput($id);
+        expect($v->fails() && $v->errors()->has('state'), 'reject invalid region ' . $id);
+    }
+    $service = new ProductCheckoutService();
+    foreach ([30 => 20, 31 => 30, 32 => 70] as $state => $cost) {
+        $user = ['country' => 8, 'state' => $state, 'city' => 0];
+        $method = $service->localShippingMethod($user, $state - 29);
+        expect($method !== null && (float) $method->options->cost === (float) $cost, 'region ' . $state . ' resolves correct shipping cost');
+        $quote = $service->getFinalPriceDetails($user, ['local_checkout' => true, 'shipping_method' => $method->id, 'used_coupon' => null]);
+        expect((float) $quote['total'] === (float) (100 + $cost), 'region ' . $state . ' quote includes products and shipping');
+    }
+    $user = ['country' => 8, 'state' => 32, 'city' => 0];
+    expect($service->localShippingMethod($user, 1) === null, 'reject cheaper method from another region');
+    expect($service->localShippingMethod(['country' => 9, 'state' => 32, 'city' => 0], 3) === null, 'reject foreign country shipping method');
+    expect($service->localShippingMethod($user, ['3']) === null, 'reject malformed shipping method');
+    $db->table('shipping_method_options')->where('shipping_method_id', 3)->update(['status' => 0]);
+    expect($service->localShippingMethod($user, 3) === null, 'reject inactive shipping method');
+    $db->table('shipping_method_options')->where('shipping_method_id', 3)->update(['status' => 1, 'minimum_order_amount' => 101]);
+    expect($service->localShippingMethod($user, 3) === null, 'reject unmet minimum order amount');
+    $db->table('shipping_method_options')->where('shipping_method_id', 3)->update(['minimum_order_amount' => 0]);
+    $quote = $service->getFinalPriceDetails($user, ['local_checkout' => true, 'shipping_method' => 3, 'used_coupon' => 'ITEM30']);
+    expect((float) $quote['total'] === 140.0 && (float) $quote['coupon_discount'] === 30.0, 'product-only coupon preserves non-discounted item and shipping');
+    $quote = $service->getFinalPriceDetails($user, ['local_checkout' => true, 'shipping_method' => 3, 'used_coupon' => 'ITEM1000']);
+    expect((float) $quote['total'] === 90.0 && (float) $quote['coupon_discount'] === 80.0, 'coupon cannot reduce other products or shipping');
+    try {
+        $service->getFinalPriceDetails($user, ['local_checkout' => true, 'shipping_method' => 3, 'used_coupon' => 'NOT-REAL']);
+        throw new \RuntimeException('Invalid coupon accepted');
+    } catch (ValidationException $error) {
+        expect($error->errors()['used_coupon'] !== [], 'invalid coupon rejected before order creation');
+    }
+    echo "Passed $checks isolated local checkout runtime checks\n";
+}
