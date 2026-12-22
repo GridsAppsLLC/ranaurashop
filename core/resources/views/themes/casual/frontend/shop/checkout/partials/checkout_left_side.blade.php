@@ -34,8 +34,8 @@
                                 <label class="label-title mb-3"> {{__('Mobile Number')}}<x-fields.mandatory-indicator/> </label>
                                 <input class="form--control" type="tel" placeholder="{{__('Type Mobile Number')}}" name="phone" value="@auth('web'){{$billing_info ? $billing_info->phone : (!empty(auth('web')->user()?->mobile) ? auth('web')->user()?->mobile : old('phone'))}}@else{{old('phone')}}@endauth" {{$readonly}}>
                             </div>
-                            <div class="single-input mt-4">
-                                <label class="label-title mb-3"> {{__('Email Address')}}<x-fields.mandatory-indicator/> </label>
+                            <div class="single-input mt-4" @if(!empty($localCountryId)) data-local-email-mode="{{$localFields['email']}}" @endif>
+                                <label class="label-title mb-3"> {{__('Email Address')}} <span class="local-email-required" @if(!empty($localCountryId) && $localFields['email'] !== 'required') style="display:none" @endif><x-fields.mandatory-indicator/></span> </label>
                                 <input class="form--control" type="email" placeholder="{{__('Type Email')}}" name="email" value="@auth('web'){{$billing_info ? $billing_info->email : auth('web')->user()?->email}}@else{{old('email')}}@endauth" {{$readonly}}>
                             </div>
 
