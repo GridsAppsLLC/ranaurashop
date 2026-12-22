@@ -26,6 +26,9 @@ class CheckoutFormRequest extends FormRequest
     // Opt-in tenant setting; unset preserves the existing international checkout.
     public static function localCountryId(): ?int
     {
+        if (tenant()?->theme_slug !== 'casual' || (moduleExists('ShippingPlugin') && isPluginActive('ShippingPlugin'))) {
+            return null;
+        }
         $id = (int) get_static_option('local_checkout_country_id');
         if ($id < 1 || !\Modules\CountryManage\Entities\Country::whereKey($id)->where('status', 'publish')->exists()) {
             return null;
