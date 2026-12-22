@@ -1,0 +1,29 @@
+name: Changed Blade syntax check
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  blade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compile and lint changed Blade templates without booting Laravel
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' path; do
+            if [[ "$path" == *.blade.php && -f "$path" ]]; then
+              echo "Checking $path"
+              php -r 'require "core/vendor/autoload.php"; $compiler = new Illuminate\View\Compilers\BladeCompiler(new Illuminate\Filesystem\Filesystem(), sys_get_temp_dir()); $compiler->withoutComponentTags(); echo $compiler->compileString(file_get_contents($argv[1]));' "$path" | php -l
+              count=$((count + 1))
+            fi
+          done < <(git diff --name-only --diff-filter=ACMRT -z "$BASE...$HEAD")
+          echo "Blade templates checked: $count (component resolution excluded)"
