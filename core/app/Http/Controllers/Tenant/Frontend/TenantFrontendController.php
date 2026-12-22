@@ -1276,18 +1276,13 @@ class TenantFrontendController extends Controller
             'total' => 'required|numeric|min:0'
         ]);
 
+        if ($localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId()) {
+            return $this->localCheckoutQuote($request, $localCountry);
+        }
+
         $selected_shipping_method = ShippingMethod::with('options')->whereHas('availableOptions')->find($request->shipping_method);
         if (!$selected_shipping_method) {
             return response()->json(['type' => 'error', 'msg' => __('Invalid shipping method')]);
-        }
-        if ($localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId()) {
-            $zoneMatches = ZoneRegion::where('zone_id', $selected_shipping_method->zone_id)
-                ->whereJsonContains('country', (string) $localCountry)
-                ->whereJsonContains('state', (string) $request->state)->exists();
-            if ((string) $request->country !== (string) $localCountry || !$zoneMatches ||
-                !\Modules\CountryManage\Entities\State::whereKey($request->state)->where('country_id', $localCountry)->where('status', 'publish')->exists()) {
-                return response()->json(['type' => 'error', 'msg' => __('Invalid delivery region')]);
-            }
         }
         $shipping_charge = $selected_shipping_method?->options?->cost;
 
@@ -1346,8 +1341,53 @@ class TenantFrontendController extends Controller
     /** ==============================================================================
      *                              Checkout Page Coupon
      * ============================================================================== */
+    private function localCheckoutQuote(Request $request, int $country)
+    {
+        $data = $request->validate([
+            'country' => 'required|integer',
+            'state' => 'required|integer',
+            'shipping_method' => 'nullable|integer|min:1',
+            'coupon' => 'nullable|string|max:191',
+        ]);
+        if ((int) $data['country'] !== $country || !\Modules\CountryManage\Entities\State::whereKey($data['state'])->where('country_id', $country)->where('status', 'publish')->exists()) {
+            return response()->json(['type' => 'error', 'msg' => __('Invalid delivery region')]);
+        }
+
+        $user = ['country' => $country, 'state' => (int) $data['state'], 'city' => 0];
+        $service = new \App\Http\Services\ProductCheckoutService();
+        $hasPhysical = isset($service->getTotalPriceDetails()['PHYSICAL']);
+        $method = $hasPhysical ? $service->localShippingMethod($user, $data['shipping_method'] ?? null) : null;
+        if ($hasPhysical && !$method) {
+            return response()->json(['type' => 'error', 'msg' => __('Invalid shipping method or minimum order amount not met')]);
+        }
+
+        try {
+            $quote = $service->getFinalPriceDetails($user, [
+                'local_checkout' => true,
+                'shipping_method' => $method?->id,
+                'used_coupon' => $data['coupon'] ?? null,
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['type' => 'error', 'msg' => $e->validator->errors()->first()]);
+        }
+        if ($method) {
+            $method->options->final_cost = $quote['shipping_cost'];
+        }
+        return response()->json([
+            'type' => 'success',
+            'selected_shipping_method' => $method,
+            'total' => round($quote['total'], 2),
+            'coupon_price' => round($quote['coupon_discount'], 2),
+            'msg' => __('Checkout total updated'),
+        ]);
+    }
+
     public function sync_product_coupon(Request $request)
     {
+        if ($localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId()) {
+            $request->validate(['coupon' => 'required|string|max:191']);
+            return $this->localCheckoutQuote($request, $localCountry);
+        }
         $all_cart_items = Cart::content();
         $products = Product::with("category", "subCategory", "childCategory", 'taxOptions')->whereIn('id', $all_cart_items?->pluck("id")?->toArray())->get();
         $subtotal = Cart::subtotal(2, '.', '');
