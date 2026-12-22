@@ -39,7 +39,7 @@ namespace {
     $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''], 'tenant');
     $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''], 'central');
     $capsule->getDatabaseManager()->setDefaultConnection('tenant');
-    $container->make('config')['tenancy.database.central_connection'] = 'central';
+    $container->make('config')->set('tenancy.database.central_connection', 'central');
     $capsule->setAsGlobal();
     $capsule->bootEloquent();
     $db = $capsule->getConnection();
