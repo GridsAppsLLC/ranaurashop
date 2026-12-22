@@ -542,6 +542,13 @@ class OrderManageController extends Controller
                 'receiving_email' => 'nullable|email',
             ]);
 
+            if (tenant()?->theme_slug === 'casual' && $request->has('local_checkout_country_id')) {
+                $request->validate([
+                    'local_checkout_country_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('countries', 'id')->where('status', 'publish')],
+                ]);
+                update_static_option('local_checkout_country_id', $request->input('local_checkout_country_id') ?: '');
+            }
+
             update_static_option('order_receiving_email', $request->receiving_email);
 
             return redirect()->back()->with(['msg' => __('Settings Updated....'), 'type' => 'success']);
