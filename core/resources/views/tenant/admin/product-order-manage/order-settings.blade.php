@@ -35,6 +35,19 @@
                             <p class="text-[11px] text-muted mt-1.5">{{__('Email address where the admin will receive order notification emails')}}</p>
                         </div>
 
+                        @if(tenant()?->theme_slug === 'casual' && !(moduleExists('ShippingPlugin') && isPluginActive('ShippingPlugin')))
+                            <div>
+                                <label for="local_checkout_country_id" class="block text-[10px] font-bold tracking-widest text-muted uppercase mb-2">{{__('Local Checkout Country')}}</label>
+                                <select id="local_checkout_country_id" name="local_checkout_country_id" class="w-full bg-secondary border border-main rounded-xl px-4 py-2.5 text-sm text-dark">
+                                    <option value="">{{__('International checkout (default)')}}</option>
+                                    @foreach(\Modules\CountryManage\Entities\Country::where('status', 'publish')->orderBy('name')->get() as $country)
+                                        <option value="{{$country->id}}" @selected((string)old('local_checkout_country_id', get_static_option('local_checkout_country_id')) === (string)$country->id)>{{$country->name}}</option>
+                                    @endforeach
+                                </select>
+                                <p class="text-[11px] text-muted mt-1.5">{{__('Local checkout allows guest orders and replaces country, city and ZIP fields with delivery region and detailed address. Configure active shipping methods for every published delivery region first.')}}</p>
+                            </div>
+                        @endif
+
                         <button type="submit"
                                 class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 transition">
                             <i class="mdi mdi-content-save-outline text-base"></i> {{__('Update')}}
