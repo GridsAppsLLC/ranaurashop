@@ -17,7 +17,8 @@
             </form>
             <div class="checkout-cart-wrapper coupon-border mt-4 mb-4">
                 @php
-                    $subtotal = null;
+                    $subtotal = 0;
+                    $regularSubtotal = 0;
                     $itemsTotal = null;
                     $v_tax_total = 0;
                 @endphp
@@ -29,11 +30,13 @@
                         if(!empty($taxAmount)){
                             $taxAmount->tax_options_sum_rate = $taxAmount->tax_options_sum_rate ?? 0;
                             $price = calculatePrice($data->price, $taxAmount);
-                            $regular_price = calculatePrice($data->options->regular_price, $data->options);
+                            $regular = $data->options->regular_price;
+                            $regular_price = is_numeric($regular) && $regular > 0 ? calculatePrice($regular, $taxAmount ?? $data->options) : $price;
                             $v_tax_total += calculatePrice($data->price, $taxAmount, "percentage") * $data->qty;
                         }else{
                             $price = calculatePrice($data->price, $data->options);
-                            $regular_price = calculatePrice($data->options->regular_price, $data->options);
+                            $regular = $data->options->regular_price;
+                            $regular_price = is_numeric($regular) && $regular > 0 ? calculatePrice($regular, $taxAmount ?? $data->options) : $price;
                         }
                     @endphp
 
@@ -70,18 +73,29 @@
                                 </div>
                             </div>
                             <span
-                                class="checkout-cart-price color-heading fw-500"> {{amount_with_currency_symbol($price * $data->qty)}} </span>
+                                class="checkout-cart-price color-heading fw-500"> @if($regular_price > $price)
+                                    <del class="d-block text-muted">{{amount_with_currency_symbol($regular_price * $data->qty)}}</del>
+                                    <small class="d-block">{{__('You save')}} {{amount_with_currency_symbol(($regular_price - $price) * $data->qty)}}</small>
+                                @endif
+                                {{amount_with_currency_symbol($price * $data->qty)}} </span>
                         </div>
                     </div>
 
                     @php
                         $subtotal += $price * $data->qty;
+                        $regularSubtotal += max($regular_price, $price) * $data->qty;
                         $itemsTotal = $subtotal + $v_tax_total;
                     @endphp
                 @endforeach
             </div>
             <div class="coupon-contents-details mt-4">
                 <ul class="coupon-contents-details-list coupon-border">
+                    <li class="coupon-contents-details-list-item">
+                        <h6 class="coupon-contents-details-list-item-title">{{__('Before product discounts')}}</h6><span>{{amount_with_currency_symbol($regularSubtotal)}}</span>
+                    </li>
+                    <li class="coupon-contents-details-list-item">
+                        <h6 class="coupon-contents-details-list-item-title">{{__('Product savings')}}</h6><span>{{amount_with_currency_symbol(max(0, $regularSubtotal - $subtotal))}}</span>
+                    </li>
                     <li class="coupon-contents-details-list-item">
                         <h6 class="coupon-contents-details-list-item-title"> {{__('Sub Total')}} </h6> <span
                             class="coupon-contents-details-list-item-price fw-500"> {{amount_with_currency_symbol($subtotal)}} </span>
