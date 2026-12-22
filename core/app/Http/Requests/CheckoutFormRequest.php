@@ -40,6 +40,7 @@ class CheckoutFormRequest extends FormRequest
     public static function localFieldDefinitions(): array
     {
         return [
+            'email' => ['optional', 'required', 'hidden'],
             'country' => ['hidden', 'visible'],
             'local_city' => ['hidden', 'optional', 'required'],
             'postal_code' => ['hidden', 'optional', 'required'],
@@ -70,6 +71,16 @@ class CheckoutFormRequest extends FormRequest
         return trim((string) $city) === '' ? $address : trim($city) . ', ' . $address;
     }
 
+    // Guest cash/manual orders do not need email. Online gateways and account registration do.
+    public function localEmailRequired(): bool
+    {
+        $offline = $this->cash_on_delivery === 'on'
+            || in_array($this->payment_gateway, ['cash_on_delivery', 'manual_payment'], true);
+        $creatingAccount = self::localFields()['create_account'] !== 'hidden'
+            && !\Auth::guard('web')->user() && $this->create_accounts_input != null;
+        return self::localFields()['email'] === 'required' || !$offline || $creatingAccount;
+    }
+
     protected function prepareForValidation(): void
     {
         if ($country = self::localCountryId()) {
@@ -83,6 +94,9 @@ class CheckoutFormRequest extends FormRequest
             if ($fields['create_account'] === 'hidden') {
                 $this->merge(['create_accounts_input' => null, 'create_username' => null,
                     'create_password' => null, 'create_password_confirmation' => null]);
+            }
+            if ($fields['email'] === 'hidden' && !$this->localEmailRequired()) {
+                $this->merge(['email' => null]);
             }
         }
     }
@@ -139,7 +153,7 @@ class CheckoutFormRequest extends FormRequest
             $arr = array_merge($arr, [
                 'name' => 'required|string|max:191',
                 'phone' => 'required|string|max:17',
-                'email' => 'required|email|max:191',
+                'email' => ($this->localEmailRequired() ? 'required' : 'nullable') . '|email|max:191',
                 'country' => ['required', 'integer', \Illuminate\Validation\Rule::in([$country])],
                 'state' => ['required', 'integer', \Illuminate\Validation\Rule::exists('states', 'id')->where(fn ($query) => $query->where('country_id', $country)->where('status', 'publish'))],
                 'city' => 'nullable',
@@ -184,6 +198,7 @@ class CheckoutFormRequest extends FormRequest
 
             'name.required' => __('Name field is required.'),
             'phone.required' => __('Phone field is required.'),
+            'email.required' => __('Email is required for this checkout option.'),
             'country.required' => __('Country field is required.'),
             'state.required' => __('State field is required.'),
             'city.required' => __('City field is required.'),

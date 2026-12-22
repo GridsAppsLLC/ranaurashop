@@ -49,13 +49,13 @@
                             @php
                                 $checkoutFields = \App\Http\Requests\CheckoutFormRequest::localFields();
                                 $fieldDefinitions = \App\Http\Requests\CheckoutFormRequest::localFieldDefinitions();
-                                $fieldLabels = ['country' => __('Country (fixed delivery country)'), 'local_city' => __('City/Town (additional address text)'), 'postal_code' => __('ZIP / PIN Code'), 'message' => __('Order Notes'), 'create_account' => __('Create account during checkout')];
+                                $fieldLabels = ['email' => __('Email Address'), 'country' => __('Country (fixed delivery country)'), 'local_city' => __('City/Town (additional address text)'), 'postal_code' => __('ZIP / PIN Code'), 'message' => __('Order Notes'), 'create_account' => __('Create account during checkout')];
                                 $modeLabels = ['hidden' => __('Hidden'), 'visible' => __('Visible'), 'optional' => __('Optional'), 'required' => __('Required')];
                             @endphp
                             <section class="border border-main rounded-xl p-4 space-y-3">
                                 <h3 class="font-semibold text-dark">{{__('Checkout Fields Settings')}}</h3>
-                                <p class="text-xs text-muted">{{__('These settings apply when a local checkout country is selected. Name, phone, email, delivery region and detailed address are required for delivery and payment.')}}</p>
-                                @foreach([__('Full Name'), __('Mobile Number'), __('Email Address'), __('Delivery Region'), __('Address')] as $label)
+                                <p class="text-xs text-muted">{{__('These settings apply when a local checkout country is selected. Name, phone, delivery region and detailed address are required. Email can be optional or hidden for cash/manual orders, but is required for online payment and account creation.')}}</p>
+                                @foreach([__('Full Name'), __('Mobile Number'), __('Delivery Region'), __('Address')] as $label)
                                     <div class="flex items-center justify-between gap-3 border-b border-main py-2">
                                         <span class="text-sm text-dark">{{$label}}</span>
                                         <span class="text-xs font-semibold text-muted">{{__('Required')}}</span>
