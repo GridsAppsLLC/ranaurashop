@@ -126,14 +126,23 @@ class BlogController extends Controller
 
     public function load_more_blogs_ajax(Request $request)
     {
-        $posts = $request->posts;
+        $posts = max(6, min(10000, (int) $request->input('posts', 6)));
+        $column = $request->input('order_by');
+        $column = in_array($column, ['id', 'created_at', 'updated_at', 'title'], true) ? $column : 'id';
+        $direction = $request->input('order');
+        $direction = is_string($direction) ? strtolower($direction) : 'desc';
+        $direction = in_array($direction, ['asc', 'desc'], true) ? $direction : 'desc';
 
-        $results = Blog::query();
-        if (!empty($request->category)) {
-            $results = $results->where('category_id', $request->category)->orderBy($request->order_by, $request->order)->skip($posts - 6)->take($posts)->get();
-        } else {
-            $results = $results->orderBy($request->order_by, $request->order)->skip($posts - 6)->take($posts)->get();
+        $results = Blog::query()->where('status', 1);
+        if ($request->filled('category')) {
+            $category = filter_var($request->input('category'), FILTER_VALIDATE_INT);
+            if ($category === false || $category < 1) {
+                return response('', 422);
+            }
+            $results->where('category_id', $category);
         }
+        $results = $results->orderBy($column, $direction)
+            ->skip($posts - 6)->take(6)->get();
 
         $artilces = '';
         if ($request->ajax()) {
