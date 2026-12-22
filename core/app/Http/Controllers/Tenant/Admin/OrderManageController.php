@@ -547,7 +547,24 @@ class OrderManageController extends Controller
                 $request->validate([
                     'local_checkout_country_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('countries', 'id')->where('status', 'publish')],
                 ]);
-                update_static_option('local_checkout_country_id', $request->input('local_checkout_country_id') ?: '');
+            }
+
+            if (tenant()?->theme_slug === 'casual' && !(moduleExists('ShippingPlugin') && isPluginActive('ShippingPlugin')) && $request->has('local_checkout_fields')) {
+                $definitions = \App\Http\Requests\CheckoutFormRequest::localFieldDefinitions();
+                $rules = ['local_checkout_fields' => ['required', 'array:' . implode(',', array_keys($definitions))]];
+                foreach ($definitions as $field => $allowed) {
+                    $rules['local_checkout_fields.' . $field] = ['required', \Illuminate\Validation\Rule::in($allowed)];
+                }
+                $validated = $request->validate($rules);
+                if (!update_static_option('local_checkout_fields', json_encode($validated['local_checkout_fields'], JSON_THROW_ON_ERROR))) {
+                    return redirect()->back()->withErrors(['local_checkout_fields' => __('Unable to save checkout fields.')]);
+                }
+            }
+
+            if (tenant()?->theme_slug === 'casual' && $request->has('local_checkout_country_id')) {
+                if (!update_static_option('local_checkout_country_id', $request->input('local_checkout_country_id') ?: '')) {
+                    return redirect()->back()->withErrors(['local_checkout_country_id' => __('Unable to save local country.')]);
+                }
             }
 
             update_static_option('order_receiving_email', $request->receiving_email);
