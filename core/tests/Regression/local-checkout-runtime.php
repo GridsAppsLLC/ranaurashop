@@ -122,14 +122,14 @@ namespace {
         $GLOBALS['checks']++;
         echo "PASS: $message\n";
     }
-    function validOrderInput($state): array {
+    function validOrderInput($state, array $overrides = []): array {
         global $factory;
-        $request = CheckoutFormRequest::create('/s/checkout', 'POST', [
+        $request = CheckoutFormRequest::create('/s/checkout', 'POST', array_replace([
             'name' => 'Fixture Customer', 'email' => 'fixture@example.test', 'phone' => '123456789',
             'country' => 9, 'state' => $state, 'city' => 'unexpected', 'postal_code' => 'not-a-zip',
             'address' => 'Fixture detailed address', 'payment_gateway' => 'cash_on_delivery',
             'shipping_method' => 1,
-        ]);
+        ], $overrides));
         $prepare = new \ReflectionMethod(CheckoutFormRequest::class, 'prepareForValidation');
         $prepare->invoke($request);
         $validator = $factory->make($request->all(), $request->rules());
@@ -145,6 +145,22 @@ namespace {
     [$request, $validator] = validOrderInput(30);
     expect($validator->passes(), 'local guest validation accepts detailed address and region without ZIP');
     expect((int) $request->country === 8 && $request->postal_code === null && $request->city === null, 'server overwrites foreign country and removes unused fields');
+    expect(CheckoutFormRequest::localFields() === ['country' => 'hidden', 'local_city' => 'hidden', 'postal_code' => 'hidden', 'message' => 'optional', 'create_account' => 'visible'], 'missing settings preserve existing checkout');
+    expect(CheckoutFormRequest::normalizeLocalFields(['state' => 'hidden', 'postal_code' => 'invalid'])['postal_code'] === 'hidden', 'unknown field and invalid mode cannot alter defaults');
+    $GLOBALS['fixtureSettings']['local_checkout_fields'] = json_encode(['local_city' => 'required', 'postal_code' => 'required', 'message' => 'required', 'create_account' => 'hidden']);
+    [, $v] = validOrderInput(30);
+    expect($v->fails() && $v->errors()->has('local_city') && $v->errors()->has('postal_code') && $v->errors()->has('message'), 'required configurable fields enforced server-side');
+    [$r, $v] = validOrderInput(30, ['local_city' => 'Ramallah', 'postal_code' => '001234', 'message' => 'Call on arrival', 'create_accounts_input' => 'on']);
+    expect($v->passes() && $r->create_accounts_input === null, 'configured required fields accepted and hidden account flag ignored');
+    expect(CheckoutFormRequest::localDetailedAddress('Street 1', $v->validated()['local_city']) === 'Ramallah, Street 1', 'city retained in detailed address');
+    [, $v] = validOrderInput(30, ['local_city' => 'Ramallah', 'postal_code' => '1234567', 'message' => 'Note']);
+    expect($v->fails() && $v->errors()->has('postal_code'), 'invalid ZIP rejected');
+    $GLOBALS['fixtureSettings']['local_checkout_fields'] = json_encode(['postal_code' => 'optional', 'local_city' => 'optional', 'message' => 'hidden']);
+    [$r, $v] = validOrderInput(30, ['postal_code' => null, 'local_city' => null, 'message' => 'hidden injection']);
+    expect($v->passes() && $r->message === null, 'optional fields can be omitted and hidden note is discarded');
+    [, $v] = validOrderInput(30, ['postal_code' => null, 'email' => null, 'phone' => null, 'address' => null]);
+    expect($v->fails() && $v->errors()->has('email') && $v->errors()->has('phone') && $v->errors()->has('address'), 'essential fields remain required');
+    unset($GLOBALS['fixtureSettings']['local_checkout_fields']);
     foreach ([33, 34, 999] as $id) {
         [, $v] = validOrderInput($id);
         expect($v->fails() && $v->errors()->has('state'), 'reject invalid region ' . $id);
