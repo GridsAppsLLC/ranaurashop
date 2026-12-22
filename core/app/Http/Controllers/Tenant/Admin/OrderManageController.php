@@ -239,27 +239,27 @@ class OrderManageController extends Controller
 
     public function all_payment_logs()
     {
-        $paymeng_logs = PaymentLogs::all();
+        $paymeng_logs = PaymentLogs::where('tenant_id', tenant()->id)->get();
         return view('tenant.admin.payment-logs.payment-logs-all')->with(['payment_logs' => $paymeng_logs]);
     }
 
     public function payment_logs_delete(Request $request, $id)
     {
-        PaymentLogs::find($id)->delete();
+        PaymentLogs::where('tenant_id', tenant()->id)->findOrFail($id)->delete();
         return redirect()->back()->with(['msg' => __('Payment Log Delete Success...'), 'type' => 'danger']);
     }
 
     public function payment_logs_approve(Request $request, $id)
     {
-        $payment_logs = PaymentLogs::find($id);
+        $payment_logs = PaymentLogs::where('tenant_id', tenant()->id)->findOrFail($id);
         $payment_logs->status = 'complete';
         $payment_logs->save();
 
-        PaymentLogs::where('id', $payment_logs->order_id)->update(['payment_status' => 'complete']);
+        PaymentLogs::where('tenant_id', tenant()->id)->where('id', $payment_logs->order_id)->update(['payment_status' => 'complete']);
 
-        $order_details = PaymentLogs::find($payment_logs->order_id);
+        $order_details = PaymentLogs::where('tenant_id', tenant()->id)->findOrFail($payment_logs->order_id);
         $package_details = PricePlan::where('id', $order_details->package_id)->first();
-        $payment_details = PaymentLogs::where('order_id', $payment_logs->order_id)->first();
+        $payment_details = PaymentLogs::where('tenant_id', tenant()->id)->where('order_id', $payment_logs->order_id)->first();
         $all_fields = unserialize($order_details->custom_fields);
         unset($all_fields['package']);
 
@@ -337,7 +337,7 @@ class OrderManageController extends Controller
 
     public function payment_log_bulk_action(Request $request)
     {
-        $all = PaymentLogs::find($request->ids);
+        $all = PaymentLogs::where('tenant_id', tenant()->id)->whereKey((array) $request->ids)->get();
         foreach ($all as $item) {
             $item->delete();
         }
@@ -347,7 +347,7 @@ class OrderManageController extends Controller
     public function order_report(Request $request)
     {
         $order_data = '';
-        $query = PaymentLogs::query();
+        $query = ProductOrder::query();
         if (!empty($request->start_date)) {
             $query->whereDate('created_at', '>=', $request->start_date);
         }
@@ -382,7 +382,7 @@ class OrderManageController extends Controller
     {
 
         $order_data = '';
-        $query = PaymentLogs::query();
+        $query = PaymentLogs::where('tenant_id', tenant()->id);
         if (!empty($request->start_date)) {
             $query->whereDate('created_at', '>=', $request->start_date);
         }
