@@ -1234,7 +1234,13 @@ class TenantFrontendController extends Controller
 
         $shipping_tax = $this->get_product_shipping_tax($request);
 
-        $shipping_zones = ZoneRegion::whereJsonContains('country', $request->country)->get();
+        $localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId();
+        $zonesQuery = ZoneRegion::whereJsonContains('country', (string) $request->country);
+        if ($localCountry) {
+            abort_unless((string) $localCountry === (string) $country && \Modules\CountryManage\Entities\State::whereKey($state)->where('country_id', $localCountry)->where('status', 'publish')->exists(), 422);
+            $zonesQuery->whereJsonContains('state', (string) $state);
+        }
+        $shipping_zones = $zonesQuery->get();
 //        if (!empty($request->state))
 //        {
 //            $shipping_zones = ZoneRegion::whereJsonContains('country', $request->country)->whereJsonContains('state', $request->state)->get();
@@ -1249,10 +1255,10 @@ class TenantFrontendController extends Controller
             $zone_ids[] = $zone->zone_id;
         }
 
-        $shipping_methods = ShippingMethod::whereIn('zone_id', $zone_ids)->get();
-        $default_shipping = ShippingMethod::where('is_default', 1)->get();
+        $shipping_methods = ShippingMethod::whereIn('zone_id', $zone_ids)->whereHas('availableOptions')->get();
+        $default_shipping = $localCountry ? collect() : ShippingMethod::where('is_default', 1)->whereHas('availableOptions')->get();
 
-        $shipping_tax_markup = themeView('shop.checkout.markup_for_controller.shipping_tax_ajax', compact('shipping_tax', 'shipping_methods', 'default_shipping', 'country', 'city'))->render();
+        $shipping_tax_markup = themeView('shop.checkout.markup_for_controller.shipping_tax_ajax', compact('shipping_tax', 'shipping_methods', 'default_shipping', 'country', 'state', 'city'))->render();
 
         return response()->json([
             'type' => 'success',
@@ -1267,10 +1273,17 @@ class TenantFrontendController extends Controller
             'state' => 'nullable',
             'city' => 'nullable',
             'shipping_method' => 'required',
-            'total' => 'required'
+            'total' => 'required|numeric|min:0'
         ]);
 
-        $selected_shipping_method = ShippingMethod::with('options')->find($request->shipping_method);
+        if ($localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId()) {
+            return $this->localCheckoutQuote($request, $localCountry);
+        }
+
+        $selected_shipping_method = ShippingMethod::with('options')->whereHas('availableOptions')->find($request->shipping_method);
+        if (!$selected_shipping_method) {
+            return response()->json(['type' => 'error', 'msg' => __('Invalid shipping method')]);
+        }
         $shipping_charge = $selected_shipping_method?->options?->cost;
 
         if ($request->total < $selected_shipping_method?->options?->minimum_order_amount) {
@@ -1290,18 +1303,18 @@ class TenantFrontendController extends Controller
 
                 $tax = isset($state_tax) && $state_tax != null ? $state_tax : $country_tax;
 
-                $taxed_shipping_charge = $tax != null ? (($tax->tax_percentage / 100) * $shipping_charge) : $shipping_charge;
+                $taxed_shipping_charge = $tax != null ? ($shipping_charge + ($tax->tax_percentage / 100) * $shipping_charge) : $shipping_charge;
             }
             else
             {
                 $shippingTaxClass = \Modules\TaxModule\Entities\TaxClassOption::where("class_id", get_static_option("shipping_tax_class"));
-                if(!empty($country_id)){
+                if(!empty($data["country"])){
                     $shippingTaxClass->where("country_id", $data["country"]);
                 }
-                if(!empty($state_id)){
+                if(!empty($data["state"])){
                     $shippingTaxClass->where("state_id", $data["state"]);
                 }
-                if(!empty($city_id)){
+                if(!empty($data["city"])){
                     $shippingTaxClass->where("city_id", $data["city"]);
                 }
 
@@ -1328,8 +1341,53 @@ class TenantFrontendController extends Controller
     /** ==============================================================================
      *                              Checkout Page Coupon
      * ============================================================================== */
+    private function localCheckoutQuote(Request $request, int $country)
+    {
+        $data = $request->validate([
+            'country' => 'required|integer',
+            'state' => 'required|integer',
+            'shipping_method' => 'nullable|integer|min:1',
+            'coupon' => 'nullable|string|max:191',
+        ]);
+        if ((int) $data['country'] !== $country || !\Modules\CountryManage\Entities\State::whereKey($data['state'])->where('country_id', $country)->where('status', 'publish')->exists()) {
+            return response()->json(['type' => 'error', 'msg' => __('Invalid delivery region')]);
+        }
+
+        $user = ['country' => $country, 'state' => (int) $data['state'], 'city' => 0];
+        $service = new \App\Http\Services\ProductCheckoutService();
+        $hasPhysical = isset($service->getTotalPriceDetails()['PHYSICAL']);
+        $method = $hasPhysical ? $service->localShippingMethod($user, $data['shipping_method'] ?? null) : null;
+        if ($hasPhysical && !$method) {
+            return response()->json(['type' => 'error', 'msg' => __('Invalid shipping method or minimum order amount not met')]);
+        }
+
+        try {
+            $quote = $service->getFinalPriceDetails($user, [
+                'local_checkout' => true,
+                'shipping_method' => $method?->id,
+                'used_coupon' => $data['coupon'] ?? null,
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['type' => 'error', 'msg' => $e->validator->errors()->first()]);
+        }
+        if ($method) {
+            $method->options->final_cost = $quote['shipping_cost'];
+        }
+        return response()->json([
+            'type' => 'success',
+            'selected_shipping_method' => $method,
+            'total' => round($quote['total'], 2),
+            'coupon_price' => round($quote['coupon_discount'], 2),
+            'msg' => __('Checkout total updated'),
+        ]);
+    }
+
     public function sync_product_coupon(Request $request)
     {
+        if ($localCountry = \App\Http\Requests\CheckoutFormRequest::localCountryId()) {
+            $request->validate(['coupon' => 'required|string|max:191']);
+            return $this->localCheckoutQuote($request, $localCountry);
+        }
         $all_cart_items = Cart::content();
         $products = Product::with("category", "subCategory", "childCategory", 'taxOptions')->whereIn('id', $all_cart_items?->pluck("id")?->toArray())->get();
         $subtotal = Cart::subtotal(2, '.', '');

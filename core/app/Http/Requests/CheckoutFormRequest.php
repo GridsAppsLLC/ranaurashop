@@ -23,6 +23,26 @@ class CheckoutFormRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
+    // Opt-in tenant setting; unset preserves the existing international checkout.
+    public static function localCountryId(): ?int
+    {
+        if (tenant()?->theme_slug !== 'casual' || (moduleExists('ShippingPlugin') && isPluginActive('ShippingPlugin'))) {
+            return null;
+        }
+        $id = (int) get_static_option('local_checkout_country_id');
+        if ($id < 1 || !\Modules\CountryManage\Entities\Country::whereKey($id)->where('status', 'publish')->exists()) {
+            return null;
+        }
+        return $id;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($country = self::localCountryId()) {
+            $this->merge(['country' => $country, 'shift_another_address' => null, 'city' => null, 'postal_code' => null]);
+        }
+    }
+
     public function rules()
     {
         $arr = [];
@@ -71,18 +91,27 @@ class CheckoutFormRequest extends FormRequest
         }
 
 
-        $arr['cash_on_delivery'] = 'nullable';
-        if ($this->cash_on_delivery == null)
-        {
-            $arr['payment_gateway'] = 'required';
+        if ($country = self::localCountryId()) {
+            $arr = array_merge($arr, [
+                'name' => 'required|string|max:191',
+                'phone' => 'required|string|max:17',
+                'email' => 'required|email|max:191',
+                'country' => ['required', 'integer', \Illuminate\Validation\Rule::in([$country])],
+                'state' => ['required', 'integer', \Illuminate\Validation\Rule::exists('states', 'id')->where(fn ($query) => $query->where('country_id', $country)->where('status', 'publish'))],
+                'city' => 'nullable',
+                'address' => 'required|string|max:2000',
+            ]);
         }
+
+        $arr['cash_on_delivery'] = 'nullable';
+        $arr['payment_gateway'] = $this->cash_on_delivery == null ? 'required' : 'nullable';
 
         if ($this->payment_gateway == 'manual_payment') {
             $arr['manual_trasaction_id'] = 'required';
         }
 
-        $arr['used_coupon'] = 'nullable';
-        $arr['shipping_method'] = 'nullable';
+        $arr['used_coupon'] = self::localCountryId() ? 'nullable|string|max:191' : 'nullable';
+        $arr['shipping_method'] = self::localCountryId() ? 'nullable|integer|min:1' : 'nullable';
         $arr['shift_another_address'] = 'nullable';
         $arr['message'] = 'nullable';
 

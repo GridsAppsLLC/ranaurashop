@@ -5,7 +5,7 @@
         @endif
 
         @php
-            $readonly = $billing_info ? 'readonly' : '';
+            $readonly = $billing_info && empty($localCountryId) ? 'readonly' : '';
         @endphp
         <div class="checkout-inner mt-4 mt-lg-5">
             <h4 class="checkout-inner-title fw-500"> {{__('Billing Details')}} </h4>
@@ -38,12 +38,26 @@
                                 <input class="form--control" type="email" placeholder="{{__('Type Email')}}" name="email" value="@auth('web'){{$billing_info ? $billing_info->email : auth('web')->user()?->email}}@else{{old('email')}}@endauth" {{$readonly}}>
                             </div>
 
+                            @if(empty($localCountryId))
                             <div class="single-input mt-4">
                                 <label class="label-title mb-3"> {{__('ZIP / PIN Code')}}<x-fields.mandatory-indicator/> </label>
                                 <input class="form--control" type="text" placeholder="{{__('ZIP / PIN Code')}}" name="postal_code" maxlength="6" value="@auth('web'){{$billing_info ? $billing_info->postal_code : auth('web')->user()?->postal_code}}@else{{old('postal_code')}}@endauth" {{$readonly}}>
                             </div>
+                            @endif
                         </div>
                         <div class="checkout-form-flex">
+                            @if(!empty($localCountryId))
+                                <input type="hidden" name="country" value="{{$localCountryId}}">
+                                <div class="single-input mt-4">
+                                    <label for="local-delivery-region" class="label-title mb-3">{{__('Delivery Region')}}<x-fields.mandatory-indicator/></label>
+                                    <select required class="form--control" name="state" id="local-delivery-region">
+                                        <option value="">{{__('Select delivery region')}}</option>
+                                        @foreach($states->where('country_id', $localCountryId) as $region)
+                                            <option value="{{$region->id}}" @selected((string)old('state', $billing_info?->state_id) === (string)$region->id)>{{$region->name}}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @else
                             <div class="single-input mt-4">
                                 <label class="label-title mb-3"> {{__('Country')}}<x-fields.mandatory-indicator/> </label>
                                 <select class="form--control billing_address_country" name="country" id="country">
@@ -76,12 +90,13 @@
 {{--                                    {{$readonly}}>--}}
 {{--                            </div>--}}
                             @include(('themes.components.state-city-input'))
+                            @endif
 
                         </div>
                         <div class="checkout-form-flex">
                             <div class="single-input mt-4">
                                 <label class="label-title mb-3"> {{__('Address')}}<x-fields.mandatory-indicator/> </label>
-                                <textarea class="form--control form--message" name="address" placeholder="{{__('Type Address')}}" {{$readonly}}>@auth('web'){{$billing_info ? $billing_info->address : (!empty(auth('web')->user()?->address) ? auth('web')->user()?->address : old('address'))}}@else{{old('address')}}@endauth</textarea>
+                                <textarea class="form--control form--message" name="address" placeholder="{{!empty($localCountryId) ? __('City, street and detailed address') : __('Type Address')}}" {{$readonly}}>@auth('web'){{$billing_info ? $billing_info->address : (!empty(auth('web')->user()?->address) ? auth('web')->user()?->address : old('address'))}}@else{{old('address')}}@endauth</textarea>
                             </div>
                         </div>
 
@@ -113,7 +128,7 @@
                             </div>
                         @endif
 
-                        @if($billing_info != null)
+                        @if($billing_info != null && empty($localCountryId))
                             @include(include_theme_path('shop.checkout.partials.shift_another_address'))
                         @endif
 

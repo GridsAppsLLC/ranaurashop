@@ -41,14 +41,18 @@ class OrderManageController extends Controller
 
     public function all_orders(Request $request)
     {
-        $typeArr = ['pending', 'in_progress', 'cancel', 'complete'];
-        if (isset($request->filter) && in_array($request->filter, $typeArr)) {
-            $all_orders = ProductOrder::where('status', $request->filter)->orderBy('id', 'desc')->get();
-            return view(self::ROOT_PATH . 'order-manage-all')->with(['all_orders' => $all_orders]);
-        }
+        $filter = $request->input('filter');
+        return $this->renderProductOrders(in_array($filter, ['pending', 'in_progress', 'cancel', 'complete'], true) ? $filter : null);
+    }
+
+    private function renderProductOrders(?string $status = null)
+    {
         $commissionSetting = CommissionSetting::first();
-        $all_orders = ProductOrder::orderBy('id', 'desc')->get();
-        return view(self::ROOT_PATH . 'order-manage-all', compact('all_orders', 'commissionSetting'));
+        $all_orders = ProductOrder::query()
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->orderByDesc('id')->get();
+
+        return view(self::ROOT_PATH . 'order-manage-all', compact('all_orders', 'commissionSetting', 'status'));
     }
 
     public function view_order($id)
@@ -62,20 +66,17 @@ class OrderManageController extends Controller
 
     public function pending_orders()
     {
-        $all_orders = PaymentLogs::where('status', 'pending')->get();
-        return view(self::ROOT_PATH . 'order-manage-pending')->with(['all_orders' => $all_orders]);
+        return $this->renderProductOrders('pending');
     }
 
     public function completed_orders()
     {
-        $all_orders = PaymentLogs::where('status', 'complete')->get();
-        return view(self::ROOT_PATH . 'order-manage-completed')->with(['all_orders' => $all_orders]);
+        return $this->renderProductOrders('complete');
     }
 
     public function in_progress_orders()
     {
-        $all_orders = PaymentLogs::where('status', 'in_progress')->get();
-        return view(self::ROOT_PATH . 'order-manage-in-progress')->with(['all_orders' => $all_orders]);
+        return $this->renderProductOrders('in_progress');
     }
 
     public function change_status(Request $request)
@@ -86,9 +87,9 @@ class OrderManageController extends Controller
             'order_id' => 'required|string|max:191'
         ]);
 
-        $order_details = ProductOrder::find($request->order_id);
+        $order_details = ProductOrder::findOrFail($request->order_id);
         $order_id = $request->order_id;
-        $existingCommission = CommissionHistory::where('order_id', $order_id)->first();
+        $existingCommission = CommissionHistory::where('tenant_id', tenant()->id)->where('order_id', $order_id)->first();
 
         if ($order_details->payment_status === 'success' && isset($request->payment_status)) {
             return redirect()->back()->withErrors(['msg' => __('You can not change this payment status')]);
@@ -238,27 +239,27 @@ class OrderManageController extends Controller
 
     public function all_payment_logs()
     {
-        $paymeng_logs = PaymentLogs::all();
+        $paymeng_logs = PaymentLogs::where('tenant_id', tenant()->id)->get();
         return view('tenant.admin.payment-logs.payment-logs-all')->with(['payment_logs' => $paymeng_logs]);
     }
 
     public function payment_logs_delete(Request $request, $id)
     {
-        PaymentLogs::find($id)->delete();
+        PaymentLogs::where('tenant_id', tenant()->id)->findOrFail($id)->delete();
         return redirect()->back()->with(['msg' => __('Payment Log Delete Success...'), 'type' => 'danger']);
     }
 
     public function payment_logs_approve(Request $request, $id)
     {
-        $payment_logs = PaymentLogs::find($id);
+        $payment_logs = PaymentLogs::where('tenant_id', tenant()->id)->findOrFail($id);
         $payment_logs->status = 'complete';
         $payment_logs->save();
 
-        PaymentLogs::where('id', $payment_logs->order_id)->update(['payment_status' => 'complete']);
+        PaymentLogs::where('tenant_id', tenant()->id)->where('id', $payment_logs->order_id)->update(['payment_status' => 'complete']);
 
-        $order_details = PaymentLogs::find($payment_logs->order_id);
+        $order_details = PaymentLogs::where('tenant_id', tenant()->id)->findOrFail($payment_logs->order_id);
         $package_details = PricePlan::where('id', $order_details->package_id)->first();
-        $payment_details = PaymentLogs::where('order_id', $payment_logs->order_id)->first();
+        $payment_details = PaymentLogs::where('tenant_id', tenant()->id)->where('order_id', $payment_logs->order_id)->first();
         $all_fields = unserialize($order_details->custom_fields);
         unset($all_fields['package']);
 
@@ -336,7 +337,7 @@ class OrderManageController extends Controller
 
     public function payment_log_bulk_action(Request $request)
     {
-        $all = PaymentLogs::find($request->ids);
+        $all = PaymentLogs::where('tenant_id', tenant()->id)->whereKey((array) $request->ids)->get();
         foreach ($all as $item) {
             $item->delete();
         }
@@ -346,7 +347,7 @@ class OrderManageController extends Controller
     public function order_report(Request $request)
     {
         $order_data = '';
-        $query = PaymentLogs::query();
+        $query = ProductOrder::query();
         if (!empty($request->start_date)) {
             $query->whereDate('created_at', '>=', $request->start_date);
         }
@@ -381,7 +382,7 @@ class OrderManageController extends Controller
     {
 
         $order_data = '';
-        $query = PaymentLogs::query();
+        $query = PaymentLogs::where('tenant_id', tenant()->id);
         if (!empty($request->start_date)) {
             $query->whereDate('created_at', '>=', $request->start_date);
         }
@@ -541,6 +542,13 @@ class OrderManageController extends Controller
             $this->validate($request, [
                 'receiving_email' => 'nullable|email',
             ]);
+
+            if (tenant()?->theme_slug === 'casual' && $request->has('local_checkout_country_id')) {
+                $request->validate([
+                    'local_checkout_country_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('countries', 'id')->where('status', 'publish')],
+                ]);
+                update_static_option('local_checkout_country_id', $request->input('local_checkout_country_id') ?: '');
+            }
 
             update_static_option('order_receiving_email', $request->receiving_email);
 

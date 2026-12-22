@@ -237,7 +237,7 @@
             <div class="container container-one">
                 <x-error-msg/>
                 <div class="row">
-                    @if(!empty(get_static_option('guest_order_system_status')))
+                    @if(empty($localCountryId) && !empty(get_static_option('guest_order_system_status')))
                         @if(!empty(Auth::guard('web')->user()))
                             @include(include_theme_path('shop.checkout.partials.checkout_left_side'))
                         @else
@@ -307,6 +307,30 @@
     @include(('themes.components.state-city-input-js'))
     <script>
         $(function () {
+            let regionRequest = null;
+            let priceRequest = null;
+            let couponRequest = null;
+
+            function refreshLocalRegion() {
+                let region = $('#local-delivery-region');
+                if (!region.length) return;
+                $('.shipping-method, .coupon-shipping-method, .used_coupon').val('');
+                $('.coupon-code').val('');
+                $('.coupon-country').val($('input[name=country]').val());
+                $('.coupon-state').val(region.val());
+                if (priceRequest) priceRequest.abort();
+                if (couponRequest) couponRequest.abort();
+                if (regionRequest) regionRequest.abort();
+                $('.checkout_disable').removeClass('proceed_checkout_btn');
+                if (!region.val()) {
+                    $('.shipping_method_wrapper').empty();
+                    return;
+                }
+                regionRequest = getCountryStateBasedTotal($('.coupon-country').val(), region.val());
+            }
+
+            $(document).on('change', '#local-delivery-region', refreshLocalRegion);
+            if ($('#local-delivery-region').length) refreshLocalRegion();
             $(document).on('click', '#login_btn', function (e) {
                 e.preventDefault();
                 var formContainer = $('#login_form_order_page');
@@ -425,6 +449,7 @@
 
             $(document).on('click', 'input[name=shipping_method]', function () {
                 let el = $(this);
+                if ($('#local-delivery-region').length && couponRequest) couponRequest.abort();
                 let shipping_method = el.val();
                 let total = $('.price-total').attr('data-total');
 
@@ -435,7 +460,7 @@
                 }
             });
 
-            function getShippingMethodBasedTotal(shipping_method, country, total) {
+            function getShippingMethodBasedTotal(shipping_method, country, state, total) {
                 let checkout_btn = $('.checkout_disable');
                 checkout_btn.addClass('proceed_checkout_btn');
                 checkout_btn.css({
@@ -445,13 +470,17 @@
                     'cursor': 'pointer'
                 });
 
-                $.ajax({
+                if (priceRequest) priceRequest.abort();
+                if ($('#local-delivery-region').length) checkout_btn.removeClass('proceed_checkout_btn');
+                priceRequest = $.ajax({
                     url: '{{route('tenant.shop.checkout.sync-product-shipping.ajax')}}',
                     type: 'GET',
                     data: {
                         shipping_method: shipping_method,
                         country: country,
-                        total: total
+                        state: state,
+                        total: total,
+                        coupon: $('#local-delivery-region').length ? $('.used_coupon').val() : ''
                     }, beforeSend: () => {
                         $('.loader').show();
                     },
@@ -463,6 +492,7 @@
                             $('.loader').hide();
 
                             $('.coupon-shipping-method').val(shipping_method);
+                            checkout_btn.addClass('proceed_checkout_btn');
                         } else {
                             toastr.error(data.msg);
                             checkout_btn.css({
@@ -475,17 +505,22 @@
                             $('.loader').hide();
                         }
                     },
-                    error: () => {
+                    error: (xhr, status) => {
+                        if (status === 'abort') return;
+                        $('.loader').hide();
+                        $('.shipping-method, .coupon-shipping-method').val('');
+                        checkout_btn.removeClass('proceed_checkout_btn');
                     }
                 });
             }
 
             function getCountryStateBasedTotal(country, state, city) {
-                $.ajax({
+                return $.ajax({
                     url: '{{route('tenant.shop.checkout.sync-product-total.ajax')}}',
                     type: 'GET',
                     data: {
                         country: country,
+                        state: state,
                     },
 
                     beforeSend: () => {
@@ -496,8 +531,16 @@
                         $('.loader').hide();
 
                         $('.coupon-country').val(country);
+                        if ($('#local-delivery-region').length) {
+                            let methods = $('.shipping_method_wrapper input[name=shipping_method]');
+                            if (methods.length === 1) methods.first().trigger('click');
+                            if (methods.length === 0 && $('.shipping_method_wrapper').find('.price-shipping').length === 0) {
+                                $('.checkout_disable').addClass('proceed_checkout_btn');
+                            }
+                        }
                     },
-                    error: () => {
+                    error: (xhr, status) => {
+                        if (status !== 'abort') $('.loader').hide();
                     }
                 });
             }
@@ -511,17 +554,22 @@
 
                 let user_coupon = $('.used_coupon');
 
-                $.ajax({
+                let localCheckout = $('#local-delivery-region').length > 0;
+                if (localCheckout && !$('.checkout_disable').hasClass('proceed_checkout_btn')) return;
+                if (couponRequest) couponRequest.abort();
+                if (localCheckout) $('.checkout_disable').removeClass('proceed_checkout_btn');
+                couponRequest = $.ajax({
                     url: '{{route('tenant.shop.checkout.sync-product-coupon.ajax')}}',
                     type: 'GET',
                     data: {
                         coupon: coupon,
                         country: country,
+                        state: $('.coupon-state').val(),
                         shipping_method: shipping
                     },
 
                     beforeSend: () => {
-                        user_coupon.val('');
+                        if (!localCheckout) user_coupon.val('');
                         $('.loader').show();
                     },
                     success: (data) => {
@@ -533,16 +581,19 @@
 
                         if (data.type === 'success') {
                             let currency_symbol = '{{site_currency_symbol()}}';
-                            $('.price-total').attr('data-total', data.coupon_amount);
-                            $('.price-total span').text(currency_symbol + data.coupon_amount);
+                            if (!localCheckout) $('.price-total').attr('data-total', data.coupon_amount);
+                            $('.price-total span').text(currency_symbol + (data.total ?? data.coupon_amount));
                             $('.coupon-price span:last').text(currency_symbol + data.coupon_price);
                             user_coupon.val(coupon);
 
                             toastr.success(data.msg);
                         }
+                        if (localCheckout) $('.checkout_disable').addClass('proceed_checkout_btn');
                     },
-                    error: (error) => {
-                        let responseData = error.responseJSON.errors;
+                    error: (error, status) => {
+                        if (status === 'abort') return;
+                        if (localCheckout) $('.checkout_disable').addClass('proceed_checkout_btn');
+                        let responseData = error.responseJSON?.errors || {};
                         $.each(responseData, function (index, value) {
                             toastr.error(value);
                         });

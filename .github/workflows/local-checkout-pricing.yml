@@ -1,0 +1,15 @@
+name: Local checkout pricing regression
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local-pricing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run pricing regression cases
+        run: php core/tests/Regression/local-checkout-pricing.php
+      - name: Verify isolated Laravel checkout services
+        run: php core/tests/Regression/local-checkout-runtime.php

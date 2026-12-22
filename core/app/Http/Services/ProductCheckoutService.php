@@ -38,6 +38,20 @@ class ProductCheckoutService
     {
         $user = Auth::guard('web')->user();
 
+        if ($user && !empty($validated_data['local_checkout'])) {
+            return [
+                'id' => $user->id,
+                'name' => $validated_data['name'],
+                'email' => $validated_data['email'],
+                'mobile' => $validated_data['phone'],
+                'country' => $validated_data['country'],
+                'state' => $validated_data['state'],
+                'city' => 0,
+                'address' => $validated_data['address'],
+                'postal_code' => null,
+            ];
+        }
+
         // If user does not exist
         if (!$user) {
             $name = $validated_data['name'];
@@ -45,7 +59,7 @@ class ProductCheckoutService
             $phone = $validated_data['phone'];
 
             $country_id = $validated_data['country'];
-            $country_name = Country::find($country_id)->first()->name;
+            $country_name = Country::findOrFail($country_id)->name;
 
             $state_id = $validated_data['state'] ?? 0;
 //            $state_name = State::find($state_id)->name;
@@ -53,7 +67,7 @@ class ProductCheckoutService
             $city = $validated_data['city'] ?? 0;
             $address = $validated_data['address'];
 
-            $postal_code = $validated_data['postal_code'];
+            $postal_code = $validated_data['postal_code'] ?? null;
 
             // If user wants to create account while checkout
             if (array_key_exists('create_accounts_input', $validated_data) && $validated_data['create_accounts_input'] != null) {
@@ -290,6 +304,9 @@ class ProductCheckoutService
     public function getProductTaxedFinalPrice($user, $validated_data)
     {
         $carts = Cart::instance("default")->content();
+        if (!empty($validated_data['local_checkout'])) {
+            $carts = $carts->where('options.type', ProductTypeEnum::PHYSICAL);
+        }
         $enableTaxAmount = !CalculateTaxServices::isPriceEnteredWithTax();
 
         $tax = CalculateTaxBasedOnCustomerAddress::init();
@@ -374,11 +391,20 @@ class ProductCheckoutService
         $product_tax = 0.0;
         $subtotal = 0.0;
         $total['total'] = 0.0;
+        $localCheckout = !empty($validated_data['local_checkout']);
+        $couponApplied = 0.0;
+        if ($localCheckout && !empty($coupon->coupon) && !array_key_exists('PHYSICAL', $price)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['used_coupon' => __('This coupon requires physical products.')]);
+        }
         if (array_key_exists('PHYSICAL', $price)) {
             $products = Product::whereIn('id', $price['PHYSICAL']['products_id'])->get();
 
-            $data = $this->get_product_shipping_tax(['country' => $user['country'], 'state' => $user['state'], 'shipping_method' => (int)$shipping_method]);
-            $discounted_price = CheckoutCouponService::calculateCoupon($coupon, $price['PHYSICAL']['total'], $products, 'DISCOUNT');
+            $data = get_static_option('tax_system') === 'advance_tax_system'
+                ? ['shipping_tax' => 0, 'shipping_cost' => 0]
+                : $this->get_product_shipping_tax(['country' => $user['country'], 'state' => $user['state'], 'shipping_method' => (int)$shipping_method]);
+            $discounted_price = empty($coupon->coupon) && $localCheckout
+                ? null
+                : CheckoutCouponService::calculateCoupon($coupon, $price['PHYSICAL']['total'], $products, 'DISCOUNT');
             $product_tax = $data['shipping_tax'];
             $shipping_cost = $data['shipping_cost'];
 
@@ -388,13 +414,20 @@ class ProductCheckoutService
                 $product_tax = $final_details['tax'];
                 $shipping_cost = $final_details['shipping_cost'];
                 $subtotal = $final_details['subtotal'];
+                $taxed_price = $final_details['tax'];
                 $total['total'] = $final_details['total'];
             } else {
                 $taxed_price = ($price['PHYSICAL']['total'] * $product_tax) / 100;
                 $subtotal = $price['PHYSICAL']['total'];
                 $total['total'] = $price['PHYSICAL']['total'] + $taxed_price + $shipping_cost;
             }
-            if (is_array($discounted_price) && isset($discounted_price['success']) && $discounted_price['success'] === false) {
+            if ($localCheckout) {
+                if (is_array($discounted_price) && ($discounted_price['success'] ?? false) === false) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['used_coupon' => $discounted_price['message']]);
+                }
+                $couponApplied = (float) ($discounted_price['applied_discount'] ?? 0);
+                $total['total'] = LocalCheckoutPricing::payable((float) $total['total'], (float) $shipping_cost, $couponApplied);
+            } elseif (is_array($discounted_price) && isset($discounted_price['success']) && $discounted_price['success'] === false) {
                 session()->flash('coupon_error', $discounted_price['message']);
                 $discount = 0;
             } elseif (is_array($discounted_price) && isset($discounted_price['total']) && $discounted_price['total'] != 0) {
@@ -402,7 +435,7 @@ class ProductCheckoutService
             } else {
                 $discount = is_numeric($discounted_price) ? $discounted_price : 0;
             }
-            if ($discount > 0) {
+            if (!$localCheckout && $discount > 0) {
                 $total['total'] = $discount + $taxed_price + $shipping_cost;
                 $total['cart_total'] = $price['PHYSICAL'];
             }
@@ -429,6 +462,10 @@ class ProductCheckoutService
         $subtotal += $digital_subtotal;
         $total['total'] += $digital_subtotal;
         $total['payment_meta'] = $this->payment_meta(compact('product_tax', 'shipping_cost', 'subtotal', 'total'));
+        if ($localCheckout) {
+            $total['coupon_discount'] = $couponApplied;
+            $total['shipping_cost'] = (float) $shipping_cost;
+        }
         return $total;
     }
 
@@ -513,7 +550,7 @@ class ProductCheckoutService
                     'user_id' => $user['id'],
                     'order_id' => $order_id,
                     'product_id' => $totalPriceDetails['PHYSICAL']['products_id'][$key],
-                    'variant_id' => !empty($totalPriceDetails['PHYSICAL']['variants_id'][$key]) ? $totalPriceDetails['PHYSICAL']['variants_id'][$key] : null,
+                    'variant_id' => !empty($totalPriceDetails['PHYSICAL']['variant_id'][$key]) ? $totalPriceDetails['PHYSICAL']['variant_id'][$key] : null,
                     'quantity' => $totalPriceDetails['PHYSICAL']['quantity'][$key] ?? null,
                     'price' => $price ?? $totalPriceDetails['PHYSICAL']['price'][$key],
                     'product_type' => ProductTypeEnum::PHYSICAL,
@@ -526,7 +563,7 @@ class ProductCheckoutService
                 OrderProducts::create([
                     'order_id' => $order_id,
                     'product_id' => $totalPriceDetails['DIGITAL']['products_id'][$key],
-                    'variant_id' => !empty($totalPriceDetails['DIGITAL']['variants_id'][$key]) ? $totalPriceDetails['DIGITAL']['variants_id'][$key] : null,
+                    'variant_id' => !empty($totalPriceDetails['DIGITAL']['variant_id'][$key]) ? $totalPriceDetails['DIGITAL']['variant_id'][$key] : null,
                     'quantity' => $totalPriceDetails['DIGITAL']['quantity'][$key] ?? null,
                     'price' => $price ?? $totalPriceDetails['DIGITAL']['price'][$key],
                     'product_type' => ProductTypeEnum::DIGITAL,
@@ -666,8 +703,28 @@ class ProductCheckoutService
         return json_encode($meta);
     }
 
+    public function localShippingMethod(array $user, $methodId): ?ShippingMethod
+    {
+        if (!is_scalar($methodId) || !filter_var($methodId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+            return null;
+        }
+        $zoneIds = ZoneRegion::whereJsonContains('country', (string) $user['country'])
+            ->whereJsonContains('state', (string) $user['state'])->pluck('zone_id');
+        $method = ShippingMethod::whereIn('zone_id', $zoneIds)
+            ->whereHas('availableOptions')->find($methodId);
+        if (!$method || !$method->options || (int) $method->options->status !== 1) {
+            return null;
+        }
+        $subtotal = $this->getTotalPriceDetails()['PHYSICAL']['total'] ?? 0;
+        return $subtotal >= (float) $method->options->minimum_order_amount ? $method : null;
+    }
+
     private function check_shipping_method($user, $data) // Checking shipping method is selected
     {
+        if (!empty($data['local_checkout'])) {
+            return $this->localShippingMethod($user, $data['shipping_method'] ?? null) !== null;
+        }
+
         $shipping = ZoneRegion::whereJsonContains('state', (string)$user['state'])->first();
         if (empty($shipping)) {
             $shipping = ZoneRegion::whereJsonContains('country', (string)$user['country'])->first();

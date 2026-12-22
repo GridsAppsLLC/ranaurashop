@@ -33,10 +33,10 @@
                 <i class="mdi mdi-filter-outline text-lg text-primary"></i>
                 <select id="filter_order" class="bg-transparent text-sm text-dark outline-none border-none focus:ring-0 p-0 appearance-none cursor-pointer min-w-[100px]">
                     <option value="all">{{__('All')}}</option>
-                    <option value="pending" {{request()->filter == 'pending' ? 'selected' : ''}}>{{__('Pending')}}</option>
-                    <option value="in_progress" {{request()->filter == 'in_progress' ? 'selected' : ''}}>{{__('In Progress')}}</option>
-                    <option value="cancel" {{request()->filter == 'cancel' ? 'selected' : ''}}>{{__('Cancel')}}</option>
-                    <option value="complete" {{request()->filter == 'complete' ? 'selected' : ''}}>{{__('Complete')}}</option>
+                    <option value="pending" {{($status ?? request()->filter) == 'pending' ? 'selected' : ''}}>{{__('Pending')}}</option>
+                    <option value="in_progress" {{($status ?? request()->filter) == 'in_progress' ? 'selected' : ''}}>{{__('In Progress')}}</option>
+                    <option value="cancel" {{($status ?? request()->filter) == 'cancel' ? 'selected' : ''}}>{{__('Cancel')}}</option>
+                    <option value="complete" {{($status ?? request()->filter) == 'complete' ? 'selected' : ''}}>{{__('Complete')}}</option>
                 </select>
                 <i class="mdi mdi-chevron-down text-base text-primary pointer-events-none"></i>
             </div>
@@ -109,7 +109,7 @@
 
                     {{-- Commission --}}
                     <td class="px-4 py-3.5">
-                        <span class="text-sm font-semibold text-dark">{{ amount_with_currency_symbol(calculate_commission($data, $commissionSetting)) }}</span>
+                        <span class="text-sm font-semibold text-dark">{{ isset($commissionSetting) ? amount_with_currency_symbol(calculate_commission($data, $commissionSetting)) : __('Not configured') }}</span>
                     </td>
 
                     {{-- Gateway --}}
