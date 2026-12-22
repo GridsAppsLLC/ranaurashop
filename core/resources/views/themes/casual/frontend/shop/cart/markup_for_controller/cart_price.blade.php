@@ -1,9 +1,14 @@
 @php
     $subtotal = 0;
+                $regularSubtotal = 0;
     $carts = Cart::content();
     foreach ($carts ?? [] as $item)
     {
-        $subtotal += calculatePrice($item->price, $item->options) * $item->qty;
+        $unitPrice = calculatePrice($item->price, $item->options);
+                    $regular = $item->options->regular_price;
+                    $regularUnit = is_numeric($regular) && $regular > 0 ? calculatePrice($regular, $item->options) : $unitPrice;
+                    $subtotal += $unitPrice * $item->qty;
+                    $regularSubtotal += max($unitPrice, $regularUnit) * $item->qty;
     }
 
     $total = $subtotal;
@@ -13,7 +18,13 @@
 <div class="coupon-contents-details mt-4">
     <ul class="coupon-contents-details-list coupon-border">
         <li class="coupon-contents-details-list-item">
-            <h6 class="coupon-contents-details-list-item-title"> {{__('Sub Total')}} </h6> <span class="coupon-contents-details-list-item-price fw-500"> {{site_currency_symbol().$subtotal}} </span>
+            <h6 class="coupon-contents-details-list-item-title"> {{__('Before product discounts')}} </h6><span>{{amount_with_currency_symbol($regularSubtotal)}}</span>
+                    </li>
+                    <li class="coupon-contents-details-list-item">
+                        <h6 class="coupon-contents-details-list-item-title">{{__('Product savings')}}</h6><span>{{amount_with_currency_symbol(max(0, $regularSubtotal - $subtotal))}}</span>
+                    </li>
+                    <li class="coupon-contents-details-list-item">
+                        <h6 class="coupon-contents-details-list-item-title"> {{__('Sub Total')}} </h6> <span class="coupon-contents-details-list-item-price fw-500"> {{site_currency_symbol().$subtotal}} </span>
         </li>
     </ul>
     <ul class="coupon-contents-details-list coupon-border">
