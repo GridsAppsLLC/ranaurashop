@@ -41,14 +41,18 @@ class OrderManageController extends Controller
 
     public function all_orders(Request $request)
     {
-        $typeArr = ['pending', 'in_progress', 'cancel', 'complete'];
-        if (isset($request->filter) && in_array($request->filter, $typeArr)) {
-            $all_orders = ProductOrder::where('status', $request->filter)->orderBy('id', 'desc')->get();
-            return view(self::ROOT_PATH . 'order-manage-all')->with(['all_orders' => $all_orders]);
-        }
+        $filter = $request->input('filter');
+        return $this->renderProductOrders(in_array($filter, ['pending', 'in_progress', 'cancel', 'complete'], true) ? $filter : null);
+    }
+
+    private function renderProductOrders(?string $status = null)
+    {
         $commissionSetting = CommissionSetting::first();
-        $all_orders = ProductOrder::orderBy('id', 'desc')->get();
-        return view(self::ROOT_PATH . 'order-manage-all', compact('all_orders', 'commissionSetting'));
+        $all_orders = ProductOrder::query()
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->orderByDesc('id')->get();
+
+        return view(self::ROOT_PATH . 'order-manage-all', compact('all_orders', 'commissionSetting', 'status'));
     }
 
     public function view_order($id)
@@ -62,20 +66,17 @@ class OrderManageController extends Controller
 
     public function pending_orders()
     {
-        $all_orders = PaymentLogs::where('status', 'pending')->get();
-        return view(self::ROOT_PATH . 'order-manage-pending')->with(['all_orders' => $all_orders]);
+        return $this->renderProductOrders('pending');
     }
 
     public function completed_orders()
     {
-        $all_orders = PaymentLogs::where('status', 'complete')->get();
-        return view(self::ROOT_PATH . 'order-manage-completed')->with(['all_orders' => $all_orders]);
+        return $this->renderProductOrders('complete');
     }
 
     public function in_progress_orders()
     {
-        $all_orders = PaymentLogs::where('status', 'in_progress')->get();
-        return view(self::ROOT_PATH . 'order-manage-in-progress')->with(['all_orders' => $all_orders]);
+        return $this->renderProductOrders('in_progress');
     }
 
     public function change_status(Request $request)
