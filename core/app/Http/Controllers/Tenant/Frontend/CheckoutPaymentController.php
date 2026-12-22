@@ -28,7 +28,8 @@ class CheckoutPaymentController extends Controller
         $countries = Country::where('status', 'publish')->get();
         $states = State::where('status', 'publish')->get();
 
-        return themeView('shop.checkout.checkout_page', compact( 'account_info','billing_info', 'countries', 'states'));
+        $localCountryId = CheckoutFormRequest::localCountryId();
+        return themeView('shop.checkout.checkout_page', compact('account_info', 'billing_info', 'countries', 'states', 'localCountryId'));
     }
 
     public function searchState(Request $request)
@@ -66,11 +67,14 @@ class CheckoutPaymentController extends Controller
     public function checkout(CheckoutFormRequest $request)
     {
         $validated_data = $request->validated();
-        if($validated_data['payment_gateway'] === 'cash_on_delivery'){
-            $validated_data['cash_on_delivery'] = 'on' ;
+        if (($validated_data['payment_gateway'] ?? null) === 'cash_on_delivery' || ($validated_data['cash_on_delivery'] ?? null) === 'on') {
+            $validated_data['cash_on_delivery'] = 'on';
+            $validated_data['payment_gateway'] = 'cash_on_delivery';
         }
-        $validated_data['checkout_type'] = $validated_data['cash_on_delivery'] === 'on' ? 'cod' : 'digital';
-        if (Cart::instance('default')->count() >! 0)
+        $validated_data['checkout_type'] = ($validated_data['cash_on_delivery'] ?? null) === 'on' ? 'cod' : 'digital';
+        $validated_data['local_checkout'] = CheckoutFormRequest::localCountryId() !== null;
+        $validated_data += ['postal_code' => null, 'city' => null, 'shipping_method' => null, 'used_coupon' => null, 'message' => null, 'shift_another_address' => null];
+        if (Cart::instance('default')->count() === 0)
         {
             return back()->withErrors(__('Your cart contains no products. Please cart some products first.'));
         }
