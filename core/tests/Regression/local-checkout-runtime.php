@@ -209,12 +209,13 @@ namespace {
     $before = \App\Models\ProductOrder::count();
     expect($service->createOrder(array_replace($baseData, ['shipping_method' => 1]), $guest) === false && \App\Models\ProductOrder::count() === $before, 'wrong region method cannot create order');
     $auth->currentUser = (object) ['id' => 42];
-    $signedData = array_replace($baseData, ['email' => 'signed@example.test', 'state' => 30, 'shipping_method' => 1, 'used_coupon' => null]);
+    $signedData = array_replace($baseData, ['email' => 'signed@example.test', 'state' => 30, 'shipping_method' => 1, 'used_coupon' => null, 'postal_code' => '001234', 'address' => CheckoutFormRequest::localDetailedAddress('Fixture address', 'Ramallah')]);
     $signed = $service->getOrCreateUser($signedData);
-    expect($signed['id'] === 42 && $signed['state'] === 30 && $signed['address'] === 'Fixture address', 'signed-in local checkout uses submitted address and existing account');
+    expect($signed['id'] === 42 && $signed['state'] === 30 && $signed['address'] === 'Ramallah, Fixture address', 'signed-in local checkout uses submitted address and existing account');
     $signedId = $service->createOrder($signedData, $signed);
     $signedOrder = \App\Models\ProductOrder::findOrFail($signedId);
     expect((int) $signedOrder->user_id === 42 && (float) $signedOrder->total_amount === 120.0, 'signed-in order saved with its own correct region total');
+    expect($signedOrder->address === 'Ramallah, Fixture address' && (string) $signedOrder->zipcode === '001234', 'configured city and ZIP saved on actual order');
     $signedOrder->update(['status' => 'complete']);
     $orderController = new \App\Http\Controllers\Tenant\Admin\OrderManageController();
     $completed = $orderController->completed_orders();
