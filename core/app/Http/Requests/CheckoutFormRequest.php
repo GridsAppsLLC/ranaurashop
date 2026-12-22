@@ -110,8 +110,8 @@ class CheckoutFormRequest extends FormRequest
             $arr['manual_trasaction_id'] = 'required';
         }
 
-        $arr['used_coupon'] = 'nullable';
-        $arr['shipping_method'] = 'nullable';
+        $arr['used_coupon'] = self::localCountryId() ? 'nullable|string|max:191' : 'nullable';
+        $arr['shipping_method'] = self::localCountryId() ? 'nullable|integer|min:1' : 'nullable';
         $arr['shift_another_address'] = 'nullable';
         $arr['message'] = 'nullable';
 
