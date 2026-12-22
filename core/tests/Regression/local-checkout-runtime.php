@@ -12,6 +12,10 @@ namespace App\Http\Services {
     function get_static_option($key) { return $GLOBALS['fixtureSettings'][$key] ?? null; }
 }
 
+namespace App\Http\Controllers\Tenant\Admin {
+    function view($name, $data = []) { return ['view' => $name, 'data' => $data]; }
+}
+
 namespace {
     require __DIR__ . '/../../vendor/autoload.php';
 
@@ -32,7 +36,10 @@ namespace {
     Container::setInstance($container);
     Facade::setFacadeApplication($container);
     $capsule = new Manager($container);
-    $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
+    $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''], 'tenant');
+    $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''], 'central');
+    $capsule->getDatabaseManager()->setDefaultConnection('tenant');
+    $container->make('config')['tenancy.database.central_connection'] = 'central';
     $capsule->setAsGlobal();
     $capsule->bootEloquent();
     $db = $capsule->getConnection();
@@ -41,11 +48,15 @@ namespace {
     $factory->setPresenceVerifier(new DatabasePresenceVerifier($capsule->getDatabaseManager()));
     $container->instance('translator', $translator);
     $container->instance('validator', $factory);
-    $container->instance('auth', new class {
+    $auth = new class {
+        public $currentUser = null;
+
         public function guard($name = null) { return $this; }
-        public function user() { return null; }
-        public function check() { return false; }
-    });
+        public function user() { return $this->currentUser; }
+        public function check() { return $this->currentUser !== null; }
+        public function id() { return $this->currentUser?->id; }
+    };
+    $container->instance('auth', $auth);
     if (!class_exists('Auth')) {
         class_alias(\Illuminate\Support\Facades\Auth::class, 'Auth');
     }
@@ -61,10 +72,14 @@ namespace {
         'CREATE TABLE product_inventory_details (id INTEGER PRIMARY KEY, product_id INTEGER)',
         'CREATE TABLE country_taxes (id INTEGER PRIMARY KEY, country_id INTEGER, tax_percentage REAL)',
         'CREATE TABLE state_taxes (id INTEGER PRIMARY KEY, country_id INTEGER, state_id INTEGER, tax_percentage REAL)',
+        'CREATE TABLE product_orders (id INTEGER PRIMARY KEY, user_id INTEGER NULL, name TEXT, email TEXT, phone TEXT, country INTEGER, state INTEGER, city INTEGER, address TEXT, zipcode TEXT NULL, message TEXT NULL, coupon TEXT, coupon_discounted TEXT, total_amount REAL, payment_gateway TEXT, status TEXT, payment_status TEXT, transaction_id TEXT NULL, checkout_type TEXT, payment_track TEXT, order_details TEXT, payment_meta TEXT, selected_shipping_option INTEGER, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE order_products (id INTEGER PRIMARY KEY, user_id INTEGER NULL, order_id INTEGER, product_id INTEGER, variant_id INTEGER NULL, quantity INTEGER, price REAL, product_type INTEGER, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE coupon_usages (id INTEGER PRIMARY KEY, user_id INTEGER NULL, coupon_id INTEGER, order_id INTEGER, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE product_coupons (id INTEGER PRIMARY KEY, code TEXT, status TEXT, expire_date TEXT, discount REAL, discount_type TEXT, discount_on TEXT, discount_on_details TEXT, minimum_quantity INTEGER, minimum_spend REAL, maximum_spend REAL, usage_limit_per_coupon INTEGER, usage_limit_per_user INTEGER)',
     ] as $sql) {
         $db->statement($sql);
     }
+    $capsule->getConnection('central')->statement('CREATE TABLE commission_settings (id INTEGER PRIMARY KEY, commission_type TEXT, commission_rate REAL)');
     $db->table('countries')->insert([
         ['id' => 8, 'name' => 'Palestine', 'status' => 'publish'],
         ['id' => 9, 'name' => 'Other', 'status' => 'draft'],
@@ -94,7 +109,7 @@ namespace {
     $cart = new class {
         public function content() {
             return collect([
-                (object) ['id' => 1, 'name' => 'Fixture A', 'price' => 40, 'qty' => 2, 'options' => (object) ['type' => 1, 'variant_id' => null], 'image' => null],
+                (object) ['id' => 1, 'name' => 'Fixture A', 'price' => 40, 'qty' => 2, 'options' => (object) ['type' => 1, 'variant_id' => 501], 'image' => null],
                 (object) ['id' => 2, 'name' => 'Fixture B', 'price' => 20, 'qty' => 1, 'options' => (object) ['type' => 1, 'variant_id' => null], 'image' => null],
             ]);
         }
@@ -161,5 +176,37 @@ namespace {
     } catch (ValidationException $error) {
         expect($error->errors()['used_coupon'] !== [], 'invalid coupon rejected before order creation');
     }
+    $baseData = [
+        'name' => 'Fixture Guest', 'email' => 'guest@example.test', 'phone' => '123456789', 'address' => 'Fixture address',
+        'country' => 8, 'state' => 32, 'city' => null, 'postal_code' => null, 'local_checkout' => true,
+        'payment_gateway' => 'cash_on_delivery', 'checkout_type' => 'cod', 'used_coupon' => 'ITEM30',
+        'shipping_method' => 3, 'message' => null,
+    ];
+    $guest = $service->getOrCreateUser($baseData);
+    expect($guest['id'] === null && $guest['country'] === 8 && $guest['postal_code'] === null, 'guest checkout creates no account and uses local address');
+    $orderId = $service->createOrder($baseData, $guest);
+    $order = \App\Models\ProductOrder::findOrFail($orderId);
+    expect((float) $order->total_amount === 140.0 && $order->checkout_type === 'cod' && (int) $order->selected_shipping_option === 3, 'actual guest order persisted with correct COD total and delivery');
+    $lines = \App\Models\OrderProducts::where('order_id', $orderId)->orderBy('product_id')->get();
+    expect($lines->count() === 2 && (int) $lines[0]->variant_id === 501 && (int) $lines[0]->quantity === 2, 'order persists both cart lines with selected variant and quantity');
+    expect($db->table('coupon_usages')->where('order_id', $orderId)->count() === 1, 'coupon usage attached to correct order');
+    $before = \App\Models\ProductOrder::count();
+    expect($service->createOrder(array_replace($baseData, ['shipping_method' => 1]), $guest) === false && \App\Models\ProductOrder::count() === $before, 'wrong region method cannot create order');
+    $auth->currentUser = (object) ['id' => 42];
+    $signedData = array_replace($baseData, ['email' => 'signed@example.test', 'state' => 30, 'shipping_method' => 1, 'used_coupon' => null]);
+    $signed = $service->getOrCreateUser($signedData);
+    expect($signed['id'] === 42 && $signed['state'] === 30 && $signed['address'] === 'Fixture address', 'signed-in local checkout uses submitted address and existing account');
+    $signedId = $service->createOrder($signedData, $signed);
+    $signedOrder = \App\Models\ProductOrder::findOrFail($signedId);
+    expect((int) $signedOrder->user_id === 42 && (float) $signedOrder->total_amount === 120.0, 'signed-in order saved with its own correct region total');
+    $signedOrder->update(['status' => 'complete']);
+    $orderController = new \App\Http\Controllers\Tenant\Admin\OrderManageController();
+    $completed = $orderController->completed_orders();
+    $pending = $orderController->pending_orders();
+    expect($completed['data']['all_orders']->pluck('id')->all() === [$signedId], 'completed orders return tenant product orders');
+    expect($pending['data']['all_orders']->pluck('id')->all() === [$orderId], 'pending orders return tenant product orders');
+    expect(array_key_exists('commissionSetting', $pending['data']) && $pending['data']['commissionSetting'] === null, 'missing central commission setting provided to filtered view');
+    $all = $orderController->all_orders(\Illuminate\Http\Request::create('/orders', 'GET', ['filter' => 'complete']));
+    expect($all['data']['all_orders']->pluck('id')->all() === [$signedId], 'all-orders status filter matches tenant completed orders');
     echo "Passed $checks isolated local checkout runtime checks\n";
 }
