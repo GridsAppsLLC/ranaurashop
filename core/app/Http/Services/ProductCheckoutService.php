@@ -550,7 +550,7 @@ class ProductCheckoutService
                     'user_id' => $user['id'],
                     'order_id' => $order_id,
                     'product_id' => $totalPriceDetails['PHYSICAL']['products_id'][$key],
-                    'variant_id' => !empty($totalPriceDetails['PHYSICAL']['variants_id'][$key]) ? $totalPriceDetails['PHYSICAL']['variants_id'][$key] : null,
+                    'variant_id' => !empty($totalPriceDetails['PHYSICAL']['variant_id'][$key]) ? $totalPriceDetails['PHYSICAL']['variant_id'][$key] : null,
                     'quantity' => $totalPriceDetails['PHYSICAL']['quantity'][$key] ?? null,
                     'price' => $price ?? $totalPriceDetails['PHYSICAL']['price'][$key],
                     'product_type' => ProductTypeEnum::PHYSICAL,
@@ -563,7 +563,7 @@ class ProductCheckoutService
                 OrderProducts::create([
                     'order_id' => $order_id,
                     'product_id' => $totalPriceDetails['DIGITAL']['products_id'][$key],
-                    'variant_id' => !empty($totalPriceDetails['DIGITAL']['variants_id'][$key]) ? $totalPriceDetails['DIGITAL']['variants_id'][$key] : null,
+                    'variant_id' => !empty($totalPriceDetails['DIGITAL']['variant_id'][$key]) ? $totalPriceDetails['DIGITAL']['variant_id'][$key] : null,
                     'quantity' => $totalPriceDetails['DIGITAL']['quantity'][$key] ?? null,
                     'price' => $price ?? $totalPriceDetails['DIGITAL']['price'][$key],
                     'product_type' => ProductTypeEnum::DIGITAL,
