@@ -73,6 +73,9 @@ class CheckoutPaymentController extends Controller
         }
         $validated_data['checkout_type'] = ($validated_data['cash_on_delivery'] ?? null) === 'on' ? 'cod' : 'digital';
         $validated_data['local_checkout'] = CheckoutFormRequest::localCountryId() !== null;
+        if ($validated_data['local_checkout']) {
+            $validated_data['address'] = CheckoutFormRequest::localDetailedAddress($validated_data['address'], $validated_data['local_city'] ?? null);
+        }
         $validated_data += ['postal_code' => null, 'city' => null, 'shipping_method' => null, 'used_coupon' => null, 'message' => null, 'shift_another_address' => null];
         if (Cart::instance('default')->count() === 0)
         {

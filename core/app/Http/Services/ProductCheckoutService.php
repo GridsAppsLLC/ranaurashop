@@ -48,7 +48,7 @@ class ProductCheckoutService
                 'state' => $validated_data['state'],
                 'city' => 0,
                 'address' => $validated_data['address'],
-                'postal_code' => null,
+                'postal_code' => $validated_data['postal_code'] ?? null,
             ];
         }
 

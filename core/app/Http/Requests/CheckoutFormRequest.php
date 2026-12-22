@@ -36,10 +36,54 @@ class CheckoutFormRequest extends FormRequest
         return $id;
     }
 
+    // The fixed destination and required fulfillment/contact fields cannot be bypassed.
+    public static function localFieldDefinitions(): array
+    {
+        return [
+            'country' => ['hidden', 'visible'],
+            'local_city' => ['hidden', 'optional', 'required'],
+            'postal_code' => ['hidden', 'optional', 'required'],
+            'message' => ['optional', 'hidden', 'required'],
+            'create_account' => ['visible', 'hidden'],
+        ];
+    }
+
+    public static function normalizeLocalFields(array $settings): array
+    {
+        $fields = [];
+        foreach (self::localFieldDefinitions() as $field => $allowed) {
+            $value = $settings[$field] ?? null;
+            $fields[$field] = in_array($value, $allowed, true) ? $value : $allowed[0];
+        }
+        return $fields;
+    }
+
+    public static function localFields(): array
+    {
+        $stored = json_decode((string) get_static_option('local_checkout_fields'), true);
+        return self::normalizeLocalFields(is_array($stored) ? $stored : []);
+    }
+
+    public static function localDetailedAddress(string $address, ?string $city): string
+    {
+        // City text is supplemental delivery information, not a tax/shipping city ID.
+        return trim((string) $city) === '' ? $address : trim($city) . ', ' . $address;
+    }
+
     protected function prepareForValidation(): void
     {
         if ($country = self::localCountryId()) {
-            $this->merge(['country' => $country, 'shift_another_address' => null, 'city' => null, 'postal_code' => null]);
+            $fields = self::localFields();
+            $this->merge(['country' => $country, 'shift_another_address' => null, 'city' => null]);
+            foreach (['local_city', 'postal_code', 'message'] as $field) {
+                if ($fields[$field] === 'hidden') {
+                    $this->merge([$field => null]);
+                }
+            }
+            if ($fields['create_account'] === 'hidden') {
+                $this->merge(['create_accounts_input' => null, 'create_username' => null,
+                    'create_password' => null, 'create_password_confirmation' => null]);
+            }
         }
     }
 
@@ -116,7 +160,14 @@ class CheckoutFormRequest extends FormRequest
         $arr['message'] = 'nullable';
 
         $customRules = $this->customRules();
-        return array_merge($arr, $customRules['rules']);
+        $rules = array_merge($arr, $customRules['rules']);
+        if (self::localCountryId()) {
+            $fields = self::localFields();
+            $rules['local_city'] = ($fields['local_city'] === 'required' ? 'required' : 'nullable') . '|string|max:191';
+            $rules['postal_code'] = ($fields['postal_code'] === 'required' ? 'required' : 'nullable') . '|digits_between:1,6';
+            $rules['message'] = ($fields['message'] === 'required' ? 'required' : 'nullable') . '|string|max:2000';
+        }
+        return $rules;
     }
 
     public function messages()

@@ -6,6 +6,7 @@
 
         @php
             $readonly = $billing_info && empty($localCountryId) ? 'readonly' : '';
+            $localFields = !empty($localCountryId) ? \App\Http\Requests\CheckoutFormRequest::localFields() : [];
         @endphp
         <div class="checkout-inner mt-4 mt-lg-5">
             <h4 class="checkout-inner-title fw-500"> {{__('Billing Details')}} </h4>
@@ -38,16 +39,22 @@
                                 <input class="form--control" type="email" placeholder="{{__('Type Email')}}" name="email" value="@auth('web'){{$billing_info ? $billing_info->email : auth('web')->user()?->email}}@else{{old('email')}}@endauth" {{$readonly}}>
                             </div>
 
-                            @if(empty($localCountryId))
+                            @if(empty($localCountryId) || $localFields['postal_code'] !== 'hidden')
                             <div class="single-input mt-4">
-                                <label class="label-title mb-3"> {{__('ZIP / PIN Code')}}<x-fields.mandatory-indicator/> </label>
-                                <input class="form--control" type="text" placeholder="{{__('ZIP / PIN Code')}}" name="postal_code" maxlength="6" value="@auth('web'){{$billing_info ? $billing_info->postal_code : auth('web')->user()?->postal_code}}@else{{old('postal_code')}}@endauth" {{$readonly}}>
+                                <label class="label-title mb-3"> {{__('ZIP / PIN Code')}} @if(empty($localCountryId) || $localFields['postal_code'] === 'required')<x-fields.mandatory-indicator/>@endif </label>
+                                <input class="form--control" type="text" placeholder="{{__('ZIP / PIN Code')}}" name="postal_code" maxlength="6" @required(!empty($localCountryId) && $localFields['postal_code'] === 'required') value="@auth('web'){{$billing_info ? $billing_info->postal_code : auth('web')->user()?->postal_code}}@else{{old('postal_code')}}@endauth" {{$readonly}}>
                             </div>
                             @endif
                         </div>
                         <div class="checkout-form-flex">
                             @if(!empty($localCountryId))
                                 <input type="hidden" name="country" value="{{$localCountryId}}">
+                                @if($localFields['country'] === 'visible')
+                                    <div class="single-input mt-4">
+                                        <label class="label-title mb-3">{{__('Country')}}</label>
+                                        <input class="form--control" type="text" value="{{$countries->firstWhere('id', $localCountryId)?->name}}" readonly>
+                                    </div>
+                                @endif
                                 <div class="single-input mt-4">
                                     <label for="local-delivery-region" class="label-title mb-3">{{__('Delivery Region')}}<x-fields.mandatory-indicator/></label>
                                     <select required class="form--control" name="state" id="local-delivery-region">
@@ -57,6 +64,12 @@
                                         @endforeach
                                     </select>
                                 </div>
+                                @if($localFields['local_city'] !== 'hidden')
+                                    <div class="single-input mt-4">
+                                        <label class="label-title mb-3" for="local-city">{{__('City/Town')}} @if($localFields['local_city'] === 'required')<x-fields.mandatory-indicator/>@endif</label>
+                                        <input id="local-city" class="form--control" type="text" name="local_city" maxlength="191" value="{{old('local_city')}}" @required($localFields['local_city'] === 'required')>
+                                    </div>
+                                @endif
                             @else
                             <div class="single-input mt-4">
                                 <label class="label-title mb-3"> {{__('Country')}}<x-fields.mandatory-indicator/> </label>
@@ -100,7 +113,7 @@
                             </div>
                         </div>
 
-                        @if(!Auth::guard('web')->check())
+                        @if(!Auth::guard('web')->check() && (empty($localCountryId) || $localFields['create_account'] !== 'hidden'))
                             <div class="create-account-wrapper mt-4 mt-lg-5">
                                 <a href="javascript:void(0)" class="create-accounts click-open-form2 fw-500 color-heading"> {{__('Create An Accounts')}} </a>
                                 <input type="hidden" class="create_accounts_input" name="create_accounts_input">
@@ -132,12 +145,14 @@
                             @include(include_theme_path('shop.checkout.partials.shift_another_address'))
                         @endif
 
+                        @if(empty($localCountryId) || $localFields['message'] !== 'hidden')
                         <div class="checkout-form-flex">
                             <div class="single-input mt-4">
-                                <label class="label-title mb-3"> {{__('Order Notes')}} </label>
-                                <textarea class="form--control form--message" name="message" placeholder="{{__('Type Messages')}}">{{old('message')}}</textarea>
+                                <label class="label-title mb-3"> {{__('Order Notes')}} @if(!empty($localCountryId) && $localFields['message'] === 'required')<x-fields.mandatory-indicator/>@endif </label>
+                                <textarea class="form--control form--message" name="message" placeholder="{{__('Type Messages')}}" @required(!empty($localCountryId) && $localFields['message'] === 'required')>{{old('message')}}</textarea>
                             </div>
                         </div>
+                        @endif
                     </form>
                 </div>
             </div>
