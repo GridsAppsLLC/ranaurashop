@@ -38,6 +38,20 @@ class ProductCheckoutService
     {
         $user = Auth::guard('web')->user();
 
+        if ($user && !empty($validated_data['local_checkout'])) {
+            return [
+                'id' => $user->id,
+                'name' => $validated_data['name'],
+                'email' => $validated_data['email'],
+                'mobile' => $validated_data['phone'],
+                'country' => $validated_data['country'],
+                'state' => $validated_data['state'],
+                'city' => 0,
+                'address' => $validated_data['address'],
+                'postal_code' => null,
+            ];
+        }
+
         // If user does not exist
         if (!$user) {
             $name = $validated_data['name'];
@@ -45,7 +59,7 @@ class ProductCheckoutService
             $phone = $validated_data['phone'];
 
             $country_id = $validated_data['country'];
-            $country_name = Country::find($country_id)->first()->name;
+            $country_name = Country::findOrFail($country_id)->name;
 
             $state_id = $validated_data['state'] ?? 0;
 //            $state_name = State::find($state_id)->name;
@@ -53,7 +67,7 @@ class ProductCheckoutService
             $city = $validated_data['city'] ?? 0;
             $address = $validated_data['address'];
 
-            $postal_code = $validated_data['postal_code'];
+            $postal_code = $validated_data['postal_code'] ?? null;
 
             // If user wants to create account while checkout
             if (array_key_exists('create_accounts_input', $validated_data) && $validated_data['create_accounts_input'] != null) {
@@ -668,6 +682,18 @@ class ProductCheckoutService
 
     private function check_shipping_method($user, $data) // Checking shipping method is selected
     {
+        if (!empty($data['local_checkout'])) {
+            $zoneIds = ZoneRegion::whereJsonContains('country', (string) $user['country'])
+                ->whereJsonContains('state', (string) $user['state'])->pluck('zone_id');
+            $method = ShippingMethod::whereIn('zone_id', $zoneIds)
+                ->whereHas('availableOptions')->find($data['shipping_method'] ?? null);
+            if (!$method || !$method->options) {
+                return false;
+            }
+            $subtotal = $this->getTotalPriceDetails()['PHYSICAL']['total'] ?? 0;
+            return $subtotal >= (float) $method->options->minimum_order_amount;
+        }
+
         $shipping = ZoneRegion::whereJsonContains('state', (string)$user['state'])->first();
         if (empty($shipping)) {
             $shipping = ZoneRegion::whereJsonContains('country', (string)$user['country'])->first();
