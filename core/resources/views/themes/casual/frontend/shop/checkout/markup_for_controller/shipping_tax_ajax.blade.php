@@ -8,8 +8,8 @@
     $uniqueProductIds = $carts->pluck("id")->unique()->toArray();
 
     $country_id = $country ?? 0;
-//    $state_id = $state ?? 0;
-//    $city_id = $city ?? 0;
+$state_id = $state ?? 0;
+    $city_id = $city ?? 0;
 
     if(empty($uniqueProductIds))
     {
@@ -20,7 +20,7 @@
         if(\Modules\TaxModule\Services\CalculateTaxBasedOnCustomerAddress::is_eligible()){
             $taxProducts = $tax
                 ->productIds($uniqueProductIds)
-                ->customerAddress($country_id)
+                ->customerAddress($country_id, $state_id, $city_id)
                 ->generate();
         }
         else
@@ -93,7 +93,7 @@
     @php
         $addressObj = new stdClass();
         $addressObj->country_id = $country;
-//        $addressObj->state_id = $state;
+$addressObj->state_id = $state ?? null;
         $location_tax_data = get_product_shipping_tax_data($addressObj);
         $tax_ = calculatePercentageAmount($total, $location_tax_data['product_tax'] ?? 0) ?? 0;
     @endphp
