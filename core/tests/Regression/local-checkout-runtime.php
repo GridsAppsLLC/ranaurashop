@@ -145,7 +145,7 @@ namespace {
     [$request, $validator] = validOrderInput(30);
     expect($validator->passes(), 'local guest validation accepts detailed address and region without ZIP');
     expect((int) $request->country === 8 && $request->postal_code === null && $request->city === null, 'server overwrites foreign country and removes unused fields');
-    expect(CheckoutFormRequest::localFields() === ['country' => 'hidden', 'local_city' => 'hidden', 'postal_code' => 'hidden', 'message' => 'optional', 'create_account' => 'visible'], 'missing settings preserve existing checkout');
+    expect(CheckoutFormRequest::localFields() === ['email' => 'optional', 'country' => 'hidden', 'local_city' => 'hidden', 'postal_code' => 'hidden', 'message' => 'optional', 'create_account' => 'visible'], 'missing settings default to optional email and preserve other fields');
     expect(CheckoutFormRequest::normalizeLocalFields(['state' => 'hidden', 'postal_code' => 'invalid'])['postal_code'] === 'hidden', 'unknown field and invalid mode cannot alter defaults');
     $GLOBALS['fixtureSettings']['local_checkout_fields'] = json_encode(['local_city' => 'required', 'postal_code' => 'required', 'message' => 'required', 'create_account' => 'hidden']);
     [, $v] = validOrderInput(30);
@@ -159,7 +159,26 @@ namespace {
     [$r, $v] = validOrderInput(30, ['postal_code' => null, 'local_city' => null, 'message' => 'hidden injection']);
     expect($v->passes() && $r->message === null, 'optional fields can be omitted and hidden note is discarded');
     [, $v] = validOrderInput(30, ['postal_code' => null, 'email' => null, 'phone' => null, 'address' => null]);
-    expect($v->fails() && $v->errors()->has('email') && $v->errors()->has('phone') && $v->errors()->has('address'), 'essential fields remain required');
+    expect($v->fails() && !$v->errors()->has('email') && $v->errors()->has('phone') && $v->errors()->has('address'), 'phone and address remain required but COD email is optional');
+    unset($GLOBALS['fixtureSettings']['local_checkout_fields']);
+    [, $v] = validOrderInput(30, ['email' => null]);
+    expect($v->passes(), 'guest COD succeeds without email by default');
+    [, $v] = validOrderInput(30, ['email' => null, 'payment_gateway' => 'manual_payment', 'manual_trasaction_id' => 'TX1']);
+    expect($v->passes(), 'manual payment succeeds without email and with transaction reference');
+    [, $v] = validOrderInput(30, ['email' => null, 'payment_gateway' => 'stripe']);
+    expect($v->fails() && $v->errors()->has('email'), 'online gateway still requires email');
+    [, $v] = validOrderInput(30, ['email' => null, 'create_accounts_input' => 'on', 'create_username' => 'guest', 'create_password' => 'test12345', 'create_password_confirmation' => 'test12345']);
+    expect($v->fails() && $v->errors()->has('email'), 'new account still requires email');
+    [, $v] = validOrderInput(30, ['email' => 'invalid-email']);
+    expect($v->fails() && $v->errors()->has('email'), 'optional supplied email must be valid');
+    $GLOBALS['fixtureSettings']['local_checkout_fields'] = json_encode(['email' => 'hidden']);
+    [$r, $v] = validOrderInput(30, ['email' => 'fixture@example.test']);
+    expect($v->passes() && $r->email === null, 'hidden COD email is discarded');
+    [, $v] = validOrderInput(30, ['email' => 'fixture@example.test', 'payment_gateway' => 'stripe']);
+    expect($v->passes(), 'hidden email mode accepts email for online payment');
+    $GLOBALS['fixtureSettings']['local_checkout_fields'] = json_encode(['email' => 'required']);
+    [, $v] = validOrderInput(30, ['email' => null]);
+    expect($v->fails() && $v->errors()->has('email'), 'tenant can require email explicitly');
     unset($GLOBALS['fixtureSettings']['local_checkout_fields']);
     foreach ([33, 34, 999] as $id) {
         [, $v] = validOrderInput($id);
@@ -193,7 +212,7 @@ namespace {
         expect($error->errors()['used_coupon'] !== [], 'invalid coupon rejected before order creation');
     }
     $baseData = [
-        'name' => 'Fixture Guest', 'email' => 'guest@example.test', 'phone' => '123456789', 'address' => 'Fixture address',
+        'name' => 'Fixture Guest', 'email' => null, 'phone' => '123456789', 'address' => 'Fixture address',
         'country' => 8, 'state' => 32, 'city' => null, 'postal_code' => null, 'local_checkout' => true,
         'payment_gateway' => 'cash_on_delivery', 'checkout_type' => 'cod', 'used_coupon' => 'ITEM30',
         'shipping_method' => 3, 'message' => null,
@@ -202,6 +221,7 @@ namespace {
     expect($guest['id'] === null && $guest['country'] === 8 && $guest['postal_code'] === null, 'guest checkout creates no account and uses local address');
     $orderId = $service->createOrder($baseData, $guest);
     $order = \App\Models\ProductOrder::findOrFail($orderId);
+    expect($order->email === '', 'COD order persisted without email or synthetic address');
     expect((float) $order->total_amount === 140.0 && $order->checkout_type === 'cod' && (int) $order->selected_shipping_option === 3, 'actual guest order persisted with correct COD total and delivery');
     $lines = \App\Models\OrderProducts::where('order_id', $orderId)->orderBy('product_id')->get();
     expect($lines->count() === 2 && (int) $lines[0]->variant_id === 501 && (int) $lines[0]->quantity === 2, 'order persists both cart lines with selected variant and quantity');
