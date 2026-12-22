@@ -46,6 +46,32 @@
                                 </select>
                                 <p class="text-[11px] text-muted mt-1.5">{{__('Local checkout allows guest orders and replaces country, city and ZIP fields with delivery region and detailed address. Configure active shipping methods for every published delivery region first.')}}</p>
                             </div>
+                            @php
+                                $checkoutFields = \App\Http\Requests\CheckoutFormRequest::localFields();
+                                $fieldDefinitions = \App\Http\Requests\CheckoutFormRequest::localFieldDefinitions();
+                                $fieldLabels = ['country' => __('Country (fixed delivery country)'), 'local_city' => __('City/Town (additional address text)'), 'postal_code' => __('ZIP / PIN Code'), 'message' => __('Order Notes'), 'create_account' => __('Create account during checkout')];
+                                $modeLabels = ['hidden' => __('Hidden'), 'visible' => __('Visible'), 'optional' => __('Optional'), 'required' => __('Required')];
+                            @endphp
+                            <section class="border border-main rounded-xl p-4 space-y-3">
+                                <h3 class="font-semibold text-dark">{{__('Checkout Fields Settings')}}</h3>
+                                <p class="text-xs text-muted">{{__('These settings apply when a local checkout country is selected. Name, phone, email, delivery region and detailed address are required for delivery and payment.')}}</p>
+                                @foreach([__('Full Name'), __('Mobile Number'), __('Email Address'), __('Delivery Region'), __('Address')] as $label)
+                                    <div class="flex items-center justify-between gap-3 border-b border-main py-2">
+                                        <span class="text-sm text-dark">{{$label}}</span>
+                                        <span class="text-xs font-semibold text-muted">{{__('Required')}}</span>
+                                    </div>
+                                @endforeach
+                                @foreach($fieldDefinitions as $field => $allowed)
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                                        <label for="checkout_field_{{$field}}" class="text-sm text-dark">{{$fieldLabels[$field]}}</label>
+                                        <select id="checkout_field_{{$field}}" name="local_checkout_fields[{{$field}}]" class="w-full bg-secondary border border-main rounded-xl px-3 py-2 text-sm text-dark">
+                                            @foreach($allowed as $mode)
+                                                <option value="{{$mode}}" @selected(old('local_checkout_fields.'.$field, $checkoutFields[$field]) === $mode)>{{$modeLabels[$mode]}}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endforeach
+                            </section>
                         @endif
 
                         <button type="submit"
