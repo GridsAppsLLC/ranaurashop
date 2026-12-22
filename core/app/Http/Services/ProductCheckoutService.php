@@ -42,7 +42,7 @@ class ProductCheckoutService
             return [
                 'id' => $user->id,
                 'name' => $validated_data['name'],
-                'email' => $validated_data['email'],
+                'email' => (string) ($validated_data['email'] ?? ''),
                 'mobile' => $validated_data['phone'],
                 'country' => $validated_data['country'],
                 'state' => $validated_data['state'],
@@ -55,7 +55,7 @@ class ProductCheckoutService
         // If user does not exist
         if (!$user) {
             $name = $validated_data['name'];
-            $email = trim(strtolower($validated_data['email']));
+            $email = trim(strtolower((string) ($validated_data['email'] ?? '')));
             $phone = $validated_data['phone'];
 
             $country_id = $validated_data['country'];
