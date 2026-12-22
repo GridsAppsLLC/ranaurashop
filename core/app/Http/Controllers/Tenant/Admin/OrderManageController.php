@@ -160,6 +160,11 @@ class OrderManageController extends Controller
         $data['message'] .= __('Your order') . ' #' . $order_details->id . ' ';
         $data['message'] .= __('status has been changed to') . ' ' . str_replace('_', ' ', $request->order_status) . '.';
 
+        // Orders without a customer email still change status successfully.
+        if (!filter_var($order_details->email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with(['msg' => __('Payment Logs Status Update Success...'), 'type' => 'success']);
+        }
+
         //send mail while order status change
         try {
              Mail::to($order_details->email)->send(new BasicMail($data['message'], $data['subject']));
@@ -196,7 +201,10 @@ class OrderManageController extends Controller
 
     public function order_reminder(Request $request)
     {
-        $order_details = ProductOrder::find($request->id);
+        $order_details = ProductOrder::findOrFail($request->id);
+        if (!filter_var($order_details->email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with(['type' => 'warning', 'msg' => __('This order has no customer email. Please contact the customer by phone.')]);
+        }
 
         //send order reminder mail
         $data['subject'] = __('your order is still in pending at') . ' ' . get_static_option('site_title');
